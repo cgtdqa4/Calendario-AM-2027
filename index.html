@@ -42,7 +42,7 @@
       padding: 18px 22px;
       border-radius: 12px;
       box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -80,13 +80,17 @@
       text-transform: uppercase;
     }
 
-    select, button {
+    select, input, textarea, button {
       padding: 8px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
       font-size: 0.9rem;
       background: #fff;
       color: var(--text);
+      font-family: inherit;
+    }
+
+    button {
       cursor: pointer;
     }
 
@@ -100,6 +104,39 @@
 
     button.btn-print:hover {
       background: #334155;
+    }
+
+    /* Pestañas principales */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
     }
 
     .summary-bar {
@@ -143,6 +180,7 @@
       border-radius: 6px;
       font-weight: 700;
       font-size: 0.85rem;
+      display: inline-block;
     }
 
     .badge.T  { background: var(--t-bg);  color: var(--t-text); }
@@ -291,6 +329,126 @@
       font-weight: 700;
     }
 
+    /* Pestaña Solicitar Cambio */
+    .swap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    .panel-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    }
+
+    .panel-card h2 {
+      font-size: 1.08rem;
+      margin-bottom: 12px;
+    }
+
+    .swap-form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .my-day-status {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .candidates-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .candidate-btn {
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+      color: #14532d;
+      padding: 10px 12px;
+      border-radius: 10px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .candidate-btn:hover {
+      background: #dcfce7;
+    }
+
+    .candidate-btn.selected {
+      background: var(--d-bg);
+      color: #ffffff;
+      border-color: var(--d-bg);
+    }
+
+    .candidate-btn small {
+      opacity: 0.85;
+      font-size: 0.75rem;
+    }
+
+    .all-rotas-day-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mini-rota-chip {
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .mini-rota-chip.T  { background: var(--t-bg);  color: var(--t-text); }
+    .mini-rota-chip.D  { background: var(--d-bg);  color: var(--d-text); }
+    .mini-rota-chip.F  { background: var(--f-bg);  color: var(--f-text); }
+    .mini-rota-chip.TS { background: var(--ts-bg); color: var(--ts-text); }
+
+    textarea.swap-msg {
+      width: 100%;
+      min-height: 110px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+      resize: vertical;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .copy-feedback {
+      font-size: 0.8rem;
+      color: #15803d;
+      font-weight: 600;
+      margin-left: 10px;
+    }
+
     @media print {
       @page {
         size: A4 landscape;
@@ -302,8 +460,11 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      .no-print {
+      .no-print, .tabs, #tab-cambio {
         display: none !important;
+      }
+      #tab-calendario {
+        display: block !important;
       }
       header {
         box-shadow: none;
@@ -357,7 +518,7 @@
 
       <div class="controls no-print">
         <div class="control-group">
-          <label for="rotaSelect">Seleccionar Rota</label>
+          <label for="rotaSelect">Mi Rota</label>
           <select id="rotaSelect">
             <option value="0">R1 / AM1</option>
             <option value="1">R2 / AM2</option>
@@ -372,7 +533,7 @@
           </select>
         </div>
 
-        <div class="control-group">
+        <div class="control-group" id="monthFilterGroup">
           <label for="monthSelect">Filtro de Vista</label>
           <select id="monthSelect">
             <option value="all">Año Completo (Enero - Diciembre)</option>
@@ -395,26 +556,99 @@
       </div>
     </header>
 
-    <section class="summary-bar" id="summaryBar"></section>
+    <nav class="tabs no-print" aria-label="Secciones principales">
+      <button class="tab-btn active" data-tab="calendario">Calendario y Resumen</button>
+      <button class="tab-btn" data-tab="cambio">Solicitar cambio con compañero/a</button>
+    </nav>
 
-    <main class="calendar-grid" id="calendarGrid"></main>
+    <!-- PESTAÑA 1: CALENDARIO -->
+    <section id="tab-calendario" class="tab-panel active">
+      <section class="summary-bar" id="summaryBar"></section>
+      <main class="calendar-grid" id="calendarGrid"></main>
 
-    <section class="annual-table-wrapper">
-      <h3>Resumen Anual Comparativo 2027 (Todas las Rotas)</h3>
-      <table class="summary-table">
-        <thead>
-          <tr>
-            <th>Rota</th>
-            <th>T (Trabajo)</th>
-            <th>T* (Especiales)</th>
-            <th>Total Trabajados (T + T*)</th>
-            <th>D (Descanso)</th>
-            <th>F (Festivos)</th>
-            <th>Total Días</th>
-          </tr>
-        </thead>
-        <tbody id="allRotasBody"></tbody>
-      </table>
+      <section class="annual-table-wrapper">
+        <h3>Resumen Anual Comparativo 2027 (Todas las Rotas)</h3>
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>Rota</th>
+              <th>T (Trabajo)</th>
+              <th>T* (Especiales)</th>
+              <th>Total Trabajados (T + T*)</th>
+              <th>D (Descanso)</th>
+              <th>F (Festivos)</th>
+              <th>Total Días</th>
+            </tr>
+          </thead>
+          <tbody id="allRotasBody"></tbody>
+        </table>
+      </section>
+    </section>
+
+    <!-- PESTAÑA 2: SOLICITAR CAMBIO CON COMPAÑERO/A -->
+    <section id="tab-cambio" class="tab-panel">
+      <div class="swap-grid">
+        <div class="panel-card">
+          <h2>1. Elige el día de tu rota a cambiar</h2>
+
+          <div class="swap-form-row">
+            <div class="control-group">
+              <label for="swapMonthSelect">Mes</label>
+              <select id="swapMonthSelect"></select>
+            </div>
+            <div class="control-group">
+              <label for="swapDaySelect">Día</label>
+              <select id="swapDaySelect"></select>
+            </div>
+            <div class="control-group">
+              <label for="swapReturnDaySelect">Día de vuelta / compensación</label>
+              <select id="swapReturnDaySelect"></select>
+            </div>
+          </div>
+
+          <div class="my-day-status" id="myDayStatusBox"></div>
+
+          <h3 style="font-size:0.92rem; margin-bottom:6px;">
+            Rotas que descansan (D) el día elegido:
+          </h3>
+          <p style="font-size:0.8rem; color:var(--muted);">
+            Pulsa sobre una rota disponible para preseleccionarla en tu solicitud:
+          </p>
+          <div class="candidates-list" id="restingRotasList"></div>
+
+          <h3 style="font-size:0.92rem; margin-top:16px; margin-bottom:6px;">
+            Estado de todas las rotas ese día:
+          </h3>
+          <div class="all-rotas-day-strip" id="allRotasDayStrip"></div>
+        </div>
+
+        <div class="panel-card">
+          <h2>2. Preparar solicitud de cambio</h2>
+
+          <div class="swap-form-row">
+            <div class="control-group">
+              <label for="candidateRotaSelect">Compañero/a / Rota elegida</label>
+              <select id="candidateRotaSelect"></select>
+            </div>
+            <div class="control-group">
+              <label for="partnerNameInput">Nombre compañero/a (opcional)</label>
+              <input type="text" id="partnerNameInput" placeholder="Ej. Carlos / Marta" />
+            </div>
+          </div>
+
+          <div id="pairCompatibilityBox" class="my-day-status"></div>
+
+          <div class="control-group">
+            <label for="swapMessageBox">Mensaje listo para copiar / enviar</label>
+            <textarea id="swapMessageBox" class="swap-msg"></textarea>
+          </div>
+
+          <div>
+            <button type="button" class="btn-primary" id="copySwapBtn">Copiar mensaje</button>
+            <span id="copyFeedback" class="copy-feedback"></span>
+          </div>
+        </div>
+      </div>
     </section>
   </div>
 
@@ -429,12 +663,16 @@
       "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
     ];
 
-    // Cada fila es [YYYY-MM-DD, semana, [R1..R10] donde 1=Trabajo(azul), 0=Descanso(L), F=Festivo(rosa), Y=Especial(amarillo)]
+    const DIAS_SEMANA_LARGO = [
+      "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"
+    ];
+
+    // Cada fila es [YYYY-MM-DD, semana, [R1..R10] donde 1=Descanso(L/azul), 0=Trabajo(1/blanco), F=Festivo(rosa), Y=Especial(amarillo)]
     const RAW_2027 = [
       // ENERO
       ["2027-01-01", "",  ["F","F","F","F","F","F","F","F","F","F"]],
-      ["2027-01-02", "",  [1,1,0,0,0,1,1,0,0,1]],
-      ["2027-01-03", "",  [0,0,1,1,0,0,1,1,0,0]],
+      ["2027-01-02", "",  [1,1,0,0,1,1,0,0,1,1]],
+      ["2027-01-03", "",  [0,0,1,1,0,0,1,1,0,1]],
       ["2027-01-04", "1", [0,1,1,0,0,1,1,0,0,1]],
       ["2027-01-05", "1", [0,1,1,0,0,1,1,0,0,1]],
       ["2027-01-06", "1", ["F","F","F","F","F","F","F","F","F","F"]],
@@ -574,7 +812,7 @@
       ["2027-05-12", "19", [0,0,1,1,0,0,1,1,0,1]],
       ["2027-05-13", "19", [0,1,1,0,0,1,1,0,0,1]],
       ["2027-05-14", "19", [0,1,1,0,0,1,1,0,0,1]],
-      ["2027-05-15", "19", [1,1,0,0,1,1,0,0,1,1]],
+      ["2027-05-15", "19", [1,1,0,0,1,1,0,0,1,0]],
       ["2027-05-16", "19", [1,0,0,1,1,0,0,1,1,0]],
       ["2027-05-17", "20", [1,0,1,1,0,0,1,1,0,0]],
       ["2027-05-18", "20", [1,1,0,0,1,1,0,0,1,0]],
@@ -625,7 +863,7 @@
       ["2027-06-30", "26", [0,0,1,1,0,0,1,1,0,1]],
 
       // JULIO
-      ["2027-07-01", "26", [1,1,0,0,1,1,0,0,1,1]],
+      ["2027-07-01", "26", [1,1,0,0,1,1,0,0,1,0]],
       ["2027-07-02", "26", [1,0,0,1,1,0,0,1,1,0]],
       ["2027-07-03", "26", [0,1,1,0,0,1,1,0,0,1]],
       ["2027-07-04", "26", [0,1,1,0,0,1,1,0,0,1]],
@@ -723,7 +961,7 @@
       ["2027-09-30", "39", [0,0,1,1,0,0,1,1,0,1]],
 
       // OCTUBRE
-      ["2027-10-01", "39", [1,1,0,0,1,1,0,0,1,1]],
+      ["2027-10-01", "39", [1,1,0,0,1,1,0,0,1,0]],
       ["2027-10-02", "39", [1,0,0,1,1,0,0,1,1,0]],
       ["2027-10-03", "39", [0,1,1,0,0,1,1,0,0,1]],
       ["2027-10-04", "40", [1,0,0,1,1,0,0,1,1,0]],
@@ -832,7 +1070,7 @@
         const estados = arr.map(val => {
           if (val === "F") return "F";
           if (val === "Y") return "TS";
-          return val === 1 ? "T" : "D";
+          return val === 1 ? "D" : "T";
         });
 
         return { index, fecha, iso, m, d, dow, semana, estados };
@@ -843,21 +1081,64 @@
 
     const rotaSelect = document.getElementById("rotaSelect");
     const monthSelect = document.getElementById("monthSelect");
+    const monthFilterGroup = document.getElementById("monthFilterGroup");
     const calendarGrid = document.getElementById("calendarGrid");
     const summaryBar = document.getElementById("summaryBar");
     const allRotasBody = document.getElementById("allRotasBody");
     const mainTitle = document.getElementById("mainTitle");
     const subTitle = document.getElementById("subTitle");
 
-    function render() {
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const tabCalendario = document.getElementById("tab-calendario");
+    const tabCambio = document.getElementById("tab-cambio");
+
+    const swapMonthSelect = document.getElementById("swapMonthSelect");
+    const swapDaySelect = document.getElementById("swapDaySelect");
+    const swapReturnDaySelect = document.getElementById("swapReturnDaySelect");
+    const myDayStatusBox = document.getElementById("myDayStatusBox");
+    const restingRotasList = document.getElementById("restingRotasList");
+    const allRotasDayStrip = document.getElementById("allRotasDayStrip");
+    const candidateRotaSelect = document.getElementById("candidateRotaSelect");
+    const partnerNameInput = document.getElementById("partnerNameInput");
+    const pairCompatibilityBox = document.getElementById("pairCompatibilityBox");
+    const swapMessageBox = document.getElementById("swapMessageBox");
+    const copySwapBtn = document.getElementById("copySwapBtn");
+    const copyFeedback = document.getElementById("copyFeedback");
+
+    let activeTab = "calendario";
+    let selectedCandidateRota = null;
+
+    function formatLabel(code) {
+      if (code === "TS") return "T*";
+      return code;
+    }
+
+    function formatDescription(code) {
+      if (code === "T") return "Trabajo (T)";
+      if (code === "D") return "Descanso (D)";
+      if (code === "F") return "Festivo (F)";
+      return "Especial (T*)";
+    }
+
+    function formatDateFull(item) {
+      const diaSem = DIAS_SEMANA_LARGO[item.dow];
+      return `${diaSem} ${item.d} de ${MESES[item.m]} de 2027`;
+    }
+
+    function renderCalendar() {
       const rotaIdx = parseInt(rotaSelect.value, 10);
       const monthFilter = monthSelect.value;
       const rotaNombre = ROTAS[rotaIdx];
 
-      mainTitle.textContent = `Calendario AM 2027 — ${rotaNombre}`;
-      subTitle.textContent = monthFilter === "all"
-        ? "Vista anual completa · Enero a Diciembre 2027 (52 semanas)"
-        : `Vista mensual · ${MESES[parseInt(monthFilter, 10)]} 2027`;
+      mainTitle.textContent = activeTab === "calendario"
+        ? `Calendario AM 2027 — ${rotaNombre}`
+        : `Solicitar Cambio — ${rotaNombre}`;
+
+      subTitle.textContent = activeTab === "calendario"
+        ? (monthFilter === "all"
+          ? "Vista anual completa · Enero a Diciembre 2027 (52 semanas)"
+          : `Vista mensual · ${MESES[parseInt(monthFilter, 10)]} 2027`)
+        : "Comprueba qué rotas descansan el día elegido y prepara tu cambio";
 
       const diasVisibles = monthFilter === "all"
         ? DATA_2027
@@ -939,7 +1220,7 @@
                 semLabel = item.semana;
               }
               const code = item.estados[rotaIdx];
-              const label = code === "TS" ? "T*" : code;
+              const label = formatLabel(code);
               rowCells += `
                 <td>
                   <div class="day-box ${code}" title="${item.d} ${MESES[mIdx]} 2027 - ${label}">
@@ -979,9 +1260,224 @@
       }
     }
 
-    rotaSelect.addEventListener("change", render);
-    monthSelect.addEventListener("change", render);
-    render();
+    function initSwapControls() {
+      swapMonthSelect.innerHTML = MESES.map((nombre, idx) =>
+        `<option value="${idx}">${nombre} 2027</option>`
+      ).join("");
+
+      populateDaysForMonth(0);
+      populateReturnDays(0);
+    }
+
+    function populateDaysForMonth(mIdx) {
+      const prevDay = parseInt(swapDaySelect.value || "1", 10);
+      const diasMes = DATA_2027.filter(d => d.m === mIdx);
+      swapDaySelect.innerHTML = diasMes.map(d =>
+        `<option value="${d.d}">${d.d} (${DIAS_SEMANA_LARGO[d.dow].slice(0, 3)})</option>`
+      ).join("");
+      const maxD = diasMes.length;
+      swapDaySelect.value = String(Math.min(prevDay, maxD));
+    }
+
+    function populateReturnDays(selectedIsoIndex) {
+      const currentVal = swapReturnDaySelect.value;
+      swapReturnDaySelect.innerHTML = `<option value="">Sin compensación fijada aún</option>` +
+        DATA_2027.map((item, idx) =>
+          `<option value="${idx}">${item.d} ${MESES[item.m].slice(0, 3)} (${DIAS_SEMANA_LARGO[item.dow].slice(0, 3)})</option>`
+        ).join("");
+      if (currentVal && DATA_2027[parseInt(currentVal, 10)]) {
+        swapReturnDaySelect.value = currentVal;
+      } else if (typeof selectedIsoIndex === "number") {
+        swapReturnDaySelect.value = "";
+      }
+    }
+
+    function renderSwapTab() {
+      const myRotaIdx = parseInt(rotaSelect.value, 10);
+      const mIdx = parseInt(swapMonthSelect.value || "0", 10);
+      const dNum = parseInt(swapDaySelect.value || "1", 10);
+
+      const dayItem = DATA_2027.find(item => item.m === mIdx && item.d === dNum) || DATA_2027[0];
+      const myCode = dayItem.estados[myRotaIdx];
+      const myLabel = formatLabel(myCode);
+
+      myDayStatusBox.innerHTML = `
+        <div>
+          <strong style="font-size:0.95rem;">${formatDateFull(dayItem)}</strong>
+          <div style="font-size:0.8rem; color:var(--muted);">Tu turno en ${ROTAS[myRotaIdx]}</div>
+        </div>
+        <span class="badge ${myCode}">${myLabel} · ${formatDescription(myCode)}</span>
+      `;
+
+      // Rotas que descansan ("D") ese día (excluyendo mi propia rota)
+      const restingRotas = [];
+      for (let r = 0; r < 10; r++) {
+        if (r !== myRotaIdx && dayItem.estados[r] === "D") {
+          restingRotas.push(r);
+        }
+      }
+
+      // Actualizar selector de candidata
+      const previousCandidate = candidateRotaSelect.value;
+      candidateRotaSelect.innerHTML = `<option value="">Selecciona una rota...</option>` +
+        Array.from({ length: 10 }, (_, r) => {
+          if (r === myRotaIdx) return "";
+          const st = dayItem.estados[r];
+          const tag = st === "D" ? "DESCANSA (D)" : formatLabel(st);
+          return `<option value="${r}">${ROTAS[r]} — ${tag}</option>`;
+        }).join("");
+
+      if (previousCandidate && parseInt(previousCandidate, 10) !== myRotaIdx) {
+        candidateRotaSelect.value = previousCandidate;
+      } else if (restingRotas.length > 0 && !restingRotas.includes(selectedCandidateRota)) {
+        candidateRotaSelect.value = String(restingRotas[0]);
+      } else if (restingRotas.length === 0) {
+        candidateRotaSelect.value = "";
+      }
+
+      selectedCandidateRota = candidateRotaSelect.value !== "" ? parseInt(candidateRotaSelect.value, 10) : null;
+
+      if (restingRotas.length === 0) {
+        restingRotasList.innerHTML = `
+          <p style="font-size:0.85rem; color:var(--muted); padding:8px 0;">
+            Ninguna otra rota tiene descanso (D) este día.
+          </p>
+        `;
+      } else {
+        restingRotasList.innerHTML = restingRotas.map(r => {
+          const isSelected = selectedCandidateRota === r;
+          return `
+            <button type="button" class="candidate-btn ${isSelected ? "selected" : ""}" data-rota="${r}">
+              <strong>${ROTAS[r]}</strong>
+              <small>Descansa (D) este día</small>
+            </button>
+          `;
+        }).join("");
+
+        restingRotasList.querySelectorAll(".candidate-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            candidateRotaSelect.value = btn.dataset.rota;
+            selectedCandidateRota = parseInt(btn.dataset.rota, 10);
+            updateSwapMessage(dayItem, myRotaIdx);
+            renderSwapTab();
+          });
+        });
+      }
+
+      // Tira de todas las rotas ese día
+      allRotasDayStrip.innerHTML = Array.from({ length: 10 }, (_, r) => {
+        const st = dayItem.estados[r];
+        const marker = r === myRotaIdx ? " (Tú)" : "";
+        return `
+          <div class="mini-rota-chip ${st}">
+            <div>${ROTAS[r]}${marker}</div>
+            <div>${formatLabel(st)}</div>
+          </div>
+        `;
+      }).join("");
+
+      updateSwapMessage(dayItem, myRotaIdx);
+    }
+
+    function updateSwapMessage(dayItem, myRotaIdx) {
+      const candIdx = candidateRotaSelect.value !== "" ? parseInt(candidateRotaSelect.value, 10) : null;
+      const partnerName = partnerNameInput.value.trim();
+      const returnIdxVal = swapReturnDaySelect.value;
+
+      if (candIdx === null) {
+        pairCompatibilityBox.innerHTML = `
+          <span style="font-size:0.84rem; color:var(--muted);">
+            Elige una rota o compañero/a para ver su estado ese día y redactar la propuesta.
+          </span>
+        `;
+        swapMessageBox.value = `Hola, ¿te vendría bien hacer cambio de turno el ${formatDateFull(dayItem)}? Yo estoy en ${ROTAS[myRotaIdx]} (${formatLabel(dayItem.estados[myRotaIdx])}).`;
+        return;
+      }
+
+      const candState = dayItem.estados[candIdx];
+      const candResting = candState === "D";
+
+      pairCompatibilityBox.innerHTML = `
+        <div>
+          <strong>${ROTAS[candIdx]}${partnerName ? ` (${partnerName})` : ""}</strong>
+          <div style="font-size:0.8rem; color:var(--muted);">
+            ${candResting
+              ? "Descansa ese día: opción directa para solicitar cambio."
+              : "No tiene descanso (D) ese día: revisa si os compensa el intercambio."}
+          </div>
+        </div>
+        <span class="badge ${candState}">${formatLabel(candState)}</span>
+      `;
+
+      const saludo = partnerName ? `Hola ${partnerName}, ` : "Hola, ";
+      const destinatario = partnerName ? `${partnerName} (${ROTAS[candIdx]})` : ROTAS[candIdx];
+      let compTexto = "";
+
+      if (returnIdxVal !== "") {
+        const retItem = DATA_2027[parseInt(returnIdxVal, 10)];
+        const myRetCode = formatLabel(retItem.estados[myRotaIdx]);
+        const candRetCode = formatLabel(retItem.estados[candIdx]);
+        compTexto = ` Propondría compensarlo el ${formatDateFull(retItem)} (ese día en ${ROTAS[myRotaIdx]} tengo ${myRetCode} y en ${ROTAS[candIdx]} tienes ${candRetCode}).`;
+      }
+
+      swapMessageBox.value =
+        `${saludo}¿podríamos hacer cambio para el ${formatDateFull(dayItem)}? ` +
+        `Yo estoy en ${ROTAS[myRotaIdx]} (${formatLabel(dayItem.estados[myRotaIdx])}) y ${destinatario} figura con ${formatLabel(candState)}.${compTexto}`;
+    }
+
+    // Eventos de pestañas
+    tabButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        tabButtons.forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
+        tabCalendario.classList.toggle("active", activeTab === "calendario");
+        tabCambio.classList.toggle("active", activeTab === "cambio");
+        monthFilterGroup.style.display = activeTab === "calendario" ? "flex" : "none";
+        renderCalendar();
+        if (activeTab === "cambio") {
+          renderSwapTab();
+        }
+      });
+    });
+
+    rotaSelect.addEventListener("change", () => {
+      renderCalendar();
+      if (activeTab === "cambio") {
+        renderSwapTab();
+      }
+    });
+
+    monthSelect.addEventListener("change", renderCalendar);
+
+    swapMonthSelect.addEventListener("change", () => {
+      populateDaysForMonth(parseInt(swapMonthSelect.value, 10));
+      renderSwapTab();
+    });
+
+    swapDaySelect.addEventListener("change", renderSwapTab);
+    swapReturnDaySelect.addEventListener("change", renderSwapTab);
+    candidateRotaSelect.addEventListener("change", () => {
+      selectedCandidateRota = candidateRotaSelect.value !== "" ? parseInt(candidateRotaSelect.value, 10) : null;
+      renderSwapTab();
+    });
+    partnerNameInput.addEventListener("input", renderSwapTab);
+
+    copySwapBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(swapMessageBox.value);
+        copyFeedback.textContent = "Mensaje copiado";
+      } catch {
+        swapMessageBox.select();
+        document.execCommand("copy");
+        copyFeedback.textContent = "Mensaje seleccionado/copiado";
+      }
+      setTimeout(() => {
+        copyFeedback.textContent = "";
+      }, 2500);
+    });
+
+    initSwapControls();
+    renderCalendar();
   </script>
 </body>
 </html>
