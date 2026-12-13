@@ -1,1267 +1,392 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Calendario AM 2027 — Rotas R1 a R10</title>
-  <style>
-    :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #cbd5e1;
-
-      --t-bg: #2563eb;       /* T (Trabajo) en azul */
-      --t-text: #ffffff;
-      --d-bg: #16a34a;       /* D (Descanso) en verde */
-      --d-text: #ffffff;
-      --f-bg: #f472b6;       /* F (Festivo) en rosa */
-      --f-text: #1e293b;
-      --ts-bg: #facc15;      /* T* (Especiales) en amarillo */
-      --ts-text: #1e293b;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-    }
-
-    .container {
-      max-width: 1280px;
-      margin: 0 auto;
-    }
-
-    header {
-      background: var(--card);
-      padding: 18px 22px;
-      border-radius: 12px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-      margin-bottom: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-
-    header h1 {
-      font-size: 1.35rem;
-      font-weight: 700;
-    }
-
-    header p {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-    }
-
-    .control-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .control-group label {
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    select, button {
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 0.9rem;
-      background: #fff;
-      color: var(--text);
-      font-family: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    button.btn-print {
-      background: #0f172a;
-      color: #fff;
-      border-color: #0f172a;
-      font-weight: 600;
-      margin-top: 17px;
-    }
-
-    button.btn-print:hover {
-      background: #334155;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      color: var(--muted);
-      transition: all 0.15s ease;
-    }
-
-    .tab-btn.active {
-      background: #0f172a;
-      color: #ffffff;
-      border-color: #0f172a;
-    }
-
-    .tab-panel {
-      display: none;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
-
-    .summary-bar {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .stat-card {
-      background: var(--card);
-      border-radius: 10px;
-      padding: 12px 16px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-left: 5px solid transparent;
-    }
-
-    .stat-card.t  { border-left-color: var(--t-bg); }
-    .stat-card.d  { border-left-color: var(--d-bg); }
-    .stat-card.f  { border-left-color: var(--f-bg); }
-    .stat-card.ts { border-left-color: var(--ts-bg); }
-    .stat-card.tot { border-left-color: #475569; }
-
-    .stat-info span {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .stat-info strong {
-      font-size: 1.4rem;
-      font-weight: 700;
-    }
-
-    .badge {
-      padding: 4px 9px;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      display: inline-block;
-    }
-
-    .badge.T  { background: var(--t-bg);  color: var(--t-text); }
-    .badge.D  { background: var(--d-bg);  color: var(--d-text); }
-    .badge.F  { background: var(--f-bg);  color: var(--f-text); }
-    .badge.TS { background: var(--ts-bg); color: var(--ts-text); }
-
-    .calendar-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 16px;
-    }
-
-    .calendar-grid.single-month {
-      grid-template-columns: minmax(320px, 680px);
-      justify-content: center;
-    }
-
-    .month-card {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 14px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
-      break-inside: avoid;
-    }
-
-    .month-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid #e2e8f0;
-    }
-
-    .month-header h2 {
-      font-size: 1.05rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .month-mini-stats {
-      font-size: 0.72rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    table.month-table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-    }
-
-    table.month-table th {
-      font-size: 0.72rem;
-      color: var(--muted);
-      padding: 4px 0;
-      text-align: center;
-      font-weight: 700;
-    }
-
-    table.month-table th.sem-col {
-      width: 32px;
-      color: #94a3b8;
-    }
-
-    table.month-table td {
-      text-align: center;
-      padding: 2px;
-      vertical-align: middle;
-    }
-
-    td.sem-num {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: #64748b;
-      background: #f8fafc;
-      border-radius: 4px;
-    }
-
-    .day-box {
-      border-radius: 6px;
-      padding: 4px 2px;
-      min-height: 40px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      line-height: 1.15;
-    }
-
-    .day-box.empty {
-      background: transparent;
-    }
-
-    .day-box.T  { background: var(--t-bg);  color: var(--t-text); }
-    .day-box.D  { background: var(--d-bg);  color: var(--d-text); }
-    .day-box.F  { background: var(--f-bg);  color: var(--f-text); }
-    .day-box.TS { background: var(--ts-bg); color: var(--ts-text); }
-
-    .day-num {
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    .day-code {
-      font-size: 0.68rem;
-      font-weight: 800;
-      opacity: 0.95;
-    }
-
-    .annual-table-wrapper {
-      margin-top: 24px;
-      background: var(--card);
-      border-radius: 12px;
-      padding: 16px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
-      overflow-x: auto;
-      break-inside: avoid;
-    }
-
-    .annual-table-wrapper h3 {
-      font-size: 1rem;
-      margin-bottom: 10px;
-    }
-
-    table.summary-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-      text-align: center;
-    }
-
-    table.summary-table th, table.summary-table td {
-      padding: 8px 10px;
-      border-bottom: 1px solid #e2e8f0;
-    }
-
-    table.summary-table th {
-      background: #f8fafc;
-      font-weight: 700;
-    }
-
-    table.summary-table tr.active-row {
-      background: #eff6ff;
-      font-weight: 700;
-    }
-
-    .panel-card {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 18px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
-    }
-
-    .panel-card h2 {
-      font-size: 1.08rem;
-      margin-bottom: 12px;
-    }
-
-    .swap-form-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .my-day-status {
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .candidates-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .candidate-card {
-      border: 1px solid #bbf7d0;
-      background: #f0fdf4;
-      color: #14532d;
-      padding: 10px 12px;
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .candidate-card small {
-      opacity: 0.85;
-      font-size: 0.75rem;
-    }
-
-    .all-rotas-day-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .mini-rota-chip {
-      border-radius: 8px;
-      padding: 8px;
-      text-align: center;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .mini-rota-chip.T  { background: var(--t-bg);  color: var(--t-text); }
-    .mini-rota-chip.D  { background: var(--d-bg);  color: var(--d-text); }
-    .mini-rota-chip.F  { background: var(--f-bg);  color: var(--f-text); }
-    .mini-rota-chip.TS { background: var(--ts-bg); color: var(--ts-text); }
-
-    @media print {
-      @page {
-        size: A4 landscape;
-        margin: 8mm;
-      }
-      body {
-        background: #fff;
-        padding: 0;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-      .no-print, .tabs, #tab-cambio {
-        display: none !important;
-      }
-      #tab-calendario {
-        display: block !important;
-      }
-      header {
-        box-shadow: none;
-        border: 1px solid #cbd5e1;
-        padding: 10px 14px;
-        margin-bottom: 10px;
-      }
-      .summary-bar {
-        margin-bottom: 10px;
-        gap: 8px;
-      }
-      .stat-card {
-        box-shadow: none;
-        border: 1px solid #cbd5e1;
-        padding: 6px 10px;
-      }
-      .calendar-grid {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 8px;
-      }
-      .calendar-grid.single-month {
-        grid-template-columns: 1fr;
-      }
-      .month-card {
-        box-shadow: none;
-        border: 1px solid #cbd5e1;
-        padding: 8px;
-      }
-      .day-box {
-        min-height: 28px;
-        padding: 2px;
-      }
-      .day-num { font-size: 0.72rem; }
-      .day-code { font-size: 0.6rem; }
-      .annual-table-wrapper {
-        box-shadow: none;
-        border: 1px solid #cbd5e1;
-        margin-top: 12px;
-        page-break-before: always;
-      }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calendario AM 2027 — Rotas R1 a R10</title>
+<style>
+  :root {
+    --bg: #f4f6f9; --card: #ffffff; --text: #1e293b; --muted: #64748b; --border: #cbd5e1;
+    --t-bg: #2563eb; --t-text: #ffffff;
+    --d-bg: #16a34a; --d-text: #ffffff;
+    --f-bg: #f472b6; --f-text: #1e293b;
+    --ts-bg: #facc15; --ts-text: #1e293b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 16px; }
+  .container { max-width: 1280px; margin: 0 auto; }
+  header { background: var(--card); padding: 18px 22px; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+  header h1 { font-size: 1.35rem; font-weight: 700; }
+  header p { font-size: 0.85rem; color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .control-group { display: flex; flex-direction: column; gap: 4px; }
+  .control-group label { font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+  select, button { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.9rem; background: #fff; color: var(--text); font-family: inherit; }
+  button { cursor: pointer; }
+  button.btn-print { background: #0f172a; color: #fff; border-color: #0f172a; font-weight: 600; margin-top: 17px; }
+  button.btn-print:hover { background: #334155; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab-btn { background: var(--card); border: 1px solid var(--border); padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 0.9rem; color: var(--muted); transition: all 0.15s ease; }
+  .tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .summary-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .stat-card { background: var(--card); border-radius: 10px; padding: 12px 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); display: flex; align-items: center; justify-content: space-between; border-left: 5px solid transparent; }
+  .stat-card.t { border-left-color: var(--t-bg); }
+  .stat-card.d { border-left-color: var(--d-bg); }
+  .stat-card.f { border-left-color: var(--f-bg); }
+  .stat-card.ts { border-left-color: var(--ts-bg); }
+  .stat-card.tot { border-left-color: #475569; }
+  .stat-info span { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+  .stat-info strong { font-size: 1.4rem; font-weight: 700; }
+  .badge { padding: 4px 9px; border-radius: 6px; font-weight: 700; font-size: 0.85rem; display: inline-block; }
+  .T { --c: var(--t-bg); --ct: var(--t-text); }
+  .D { --c: var(--d-bg); --ct: var(--d-text); }
+  .F { --c: var(--f-bg); --ct: var(--f-text); }
+  .TS { --c: var(--ts-bg); --ct: var(--ts-text); }
+  .badge, .day-box, .mini-rota-chip { background: var(--c); color: var(--ct); }
+  .calendar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+  .calendar-grid.single-month { grid-template-columns: minmax(320px, 680px); justify-content: center; }
+  .month-card { background: var(--card); border-radius: 12px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); break-inside: avoid; }
+  .month-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #e2e8f0; }
+  .month-header h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  .month-mini-stats { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+  table.month-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  table.month-table th { font-size: 0.72rem; color: var(--muted); padding: 4px 0; text-align: center; font-weight: 700; }
+  table.month-table th.sem-col { width: 32px; color: #94a3b8; }
+  table.month-table td { text-align: center; padding: 2px; vertical-align: middle; }
+  td.sem-num { font-size: 0.7rem; font-weight: 700; color: #64748b; background: #f8fafc; border-radius: 4px; }
+  .day-box { border-radius: 6px; padding: 4px 2px; min-height: 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; line-height: 1.15; }
+  .day-box.empty { background: transparent; }
+  .day-num { font-size: 0.82rem; font-weight: 700; }
+  .day-code { font-size: 0.68rem; font-weight: 800; opacity: 0.95; }
+  .annual-table-wrapper { margin-top: 24px; background: var(--card); border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); overflow-x: auto; break-inside: avoid; }
+  .annual-table-wrapper h3 { font-size: 1rem; margin-bottom: 10px; }
+  table.summary-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: center; }
+  table.summary-table th, table.summary-table td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
+  table.summary-table th { background: #f8fafc; font-weight: 700; }
+  table.summary-table tr.active-row { background: #eff6ff; font-weight: 700; }
+  .panel-card { background: var(--card); border-radius: 12px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+  .panel-card h2 { font-size: 1.08rem; margin-bottom: 12px; }
+  .panel-card h3 { font-size: 0.92rem; margin: 18px 0 6px; }
+  .swap-form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .my-day-status { padding: 12px 14px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .candidates-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; margin-top: 10px; }
+  .candidate-card { border: 1px solid #bbf7d0; background: #f0fdf4; color: #14532d; padding: 10px 12px; border-radius: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .candidate-card small { opacity: 0.85; font-size: 0.75rem; }
+  .all-rotas-day-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 8px; margin-top: 10px; }
+  .mini-rota-chip { border-radius: 8px; padding: 8px; text-align: center; font-size: 0.78rem; font-weight: 700; }
+  @media print {
+    @page { size: A4 landscape; margin: 8mm; }
+    body { background: #fff; padding: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .no-print, .tabs, #tab-cambio { display: none !important; }
+    #tab-calendario { display: block !important; }
+    header { box-shadow: none; border: 1px solid #cbd5e1; padding: 10px 14px; margin-bottom: 10px; }
+    .summary-bar { margin-bottom: 10px; gap: 8px; }
+    .stat-card { box-shadow: none; border: 1px solid #cbd5e1; padding: 6px 10px; }
+    .calendar-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .calendar-grid.single-month { grid-template-columns: 1fr; }
+    .month-card { box-shadow: none; border: 1px solid #cbd5e1; padding: 8px; }
+    .day-box { min-height: 28px; padding: 2px; }
+    .day-num { font-size: 0.72rem; }
+    .day-code { font-size: 0.6rem; }
+    .annual-table-wrapper { box-shadow: none; border: 1px solid #cbd5e1; margin-top: 12px; page-break-before: always; }
+  }
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1 id="mainTitle">Calendario AM 2027 — R1 / AM1</h1>
-        <p id="subTitle">Vista anual completa · 52 semanas · Datos exactos de las imágenes</p>
+<div class="container">
+  <header>
+    <div>
+      <h1 id="mainTitle">Calendario AM 2027</h1>
+      <p id="subTitle"></p>
+    </div>
+    <div class="controls no-print">
+      <div class="control-group">
+        <label for="rotaSelect">Mi Rota</label>
+        <select id="rotaSelect"></select>
       </div>
-
-      <div class="controls no-print">
-        <div class="control-group">
-          <label for="rotaSelect">Mi Rota</label>
-          <select id="rotaSelect">
-            <option value="0">R1 / AM1</option>
-            <option value="1">R2 / AM2</option>
-            <option value="2">R3 / AM3</option>
-            <option value="3">R4 / AM4</option>
-            <option value="4">R5 / AM5</option>
-            <option value="5">R6 / AM6</option>
-            <option value="6">R7 / AM7</option>
-            <option value="7">R8 / AM8</option>
-            <option value="8">R9 / AM9</option>
-            <option value="9">R10 / AM10</option>
-          </select>
-        </div>
-
-        <div class="control-group" id="monthFilterGroup">
-          <label for="monthSelect">Filtro de Vista</label>
-          <select id="monthSelect">
-            <option value="all">Año Completo (Enero - Diciembre)</option>
-            <option value="0">Enero 2027</option>
-            <option value="1">Febrero 2027</option>
-            <option value="2">Marzo 2027</option>
-            <option value="3">Abril 2027</option>
-            <option value="4">Mayo 2027</option>
-            <option value="5">Junio 2027</option>
-            <option value="6">Julio 2027</option>
-            <option value="7">Agosto 2027</option>
-            <option value="8">Septiembre 2027</option>
-            <option value="9">Octubre 2027</option>
-            <option value="10">Noviembre 2027</option>
-            <option value="11">Diciembre 2027</option>
-          </select>
-        </div>
-
-        <button class="btn-print" onclick="window.print()">Imprimir / Guardar PDF</button>
+      <div class="control-group" id="monthFilterGroup">
+        <label for="monthSelect">Filtro de Vista</label>
+        <select id="monthSelect"></select>
       </div>
-    </header>
+      <button class="btn-print" onclick="window.print()">Imprimir / Guardar PDF</button>
+    </div>
+  </header>
 
-    <nav class="tabs no-print" aria-label="Secciones principales">
-      <button class="tab-btn active" data-tab="calendario">Calendario y Resumen</button>
-      <button class="tab-btn" data-tab="cambio">Solicitar cambio con compañero/a</button>
-    </nav>
+  <nav class="tabs no-print" aria-label="Secciones principales">
+    <button class="tab-btn active" data-tab="calendario">Calendario y Resumen</button>
+    <button class="tab-btn" data-tab="cambio">Solicitar cambio con compañero/a</button>
+  </nav>
 
-    <section id="tab-calendario" class="tab-panel active">
-      <section class="summary-bar" id="summaryBar"></section>
-      <main class="calendar-grid" id="calendarGrid"></main>
-
-      <section class="annual-table-wrapper">
-        <h3>Resumen Anual Comparativo 2027 (Todas las Rotas)</h3>
-        <table class="summary-table">
-          <thead>
-            <tr>
-              <th>Rota</th>
-              <th>T (Trabajo)</th>
-              <th>T* (Especiales)</th>
-              <th>Total Trabajados (T + T*)</th>
-              <th>D (Descanso)</th>
-              <th>F (Festivos)</th>
-              <th>Total Días</th>
-            </tr>
-          </thead>
-          <tbody id="allRotasBody"></tbody>
-        </table>
-      </section>
+  <section id="tab-calendario" class="tab-panel active">
+    <section class="summary-bar" id="summaryBar"></section>
+    <main class="calendar-grid" id="calendarGrid"></main>
+    <section class="annual-table-wrapper">
+      <h3>Resumen Anual Comparativo 2027 (Todas las Rotas)</h3>
+      <table class="summary-table">
+        <thead>
+          <tr><th>Rota</th><th>T (Trabajo)</th><th>T* (Especiales)</th><th>Total Trabajados (T + T*)</th><th>D (Descanso)</th><th>F (Festivos)</th><th>Total Días</th></tr>
+        </thead>
+        <tbody id="allRotasBody"></tbody>
+      </table>
     </section>
+  </section>
 
-    <section id="tab-cambio" class="tab-panel">
-      <div class="panel-card">
-        <h2>Consultar rotas que descansan el día elegido</h2>
-
-        <div class="swap-form-row">
-          <div class="control-group">
-            <label for="swapMonthSelect">Mes</label>
-            <select id="swapMonthSelect"></select>
-          </div>
-          <div class="control-group">
-            <label for="swapDaySelect">Día</label>
-            <select id="swapDaySelect"></select>
-          </div>
-        </div>
-
-        <div class="my-day-status" id="myDayStatusBox"></div>
-
-        <h3 style="font-size:0.92rem; margin-bottom:6px;">
-          Rotas que descansan (D) este día:
-        </h3>
-        <div class="candidates-list" id="restingRotasList"></div>
-
-        <h3 style="font-size:0.92rem; margin-top:18px; margin-bottom:6px;">
-          Estado de todas las rotas este día:
-        </h3>
-        <div class="all-rotas-day-strip" id="allRotasDayStrip"></div>
+  <section id="tab-cambio" class="tab-panel">
+    <div class="panel-card">
+      <h2>Consultar rotas que descansan el día elegido</h2>
+      <div class="swap-form-row">
+        <div class="control-group"><label for="swapMonthSelect">Mes</label><select id="swapMonthSelect"></select></div>
+        <div class="control-group"><label for="swapDaySelect">Día</label><select id="swapDaySelect"></select></div>
       </div>
-    </section>
-  </div>
+      <div class="my-day-status" id="myDayStatusBox"></div>
+      <h3>Rotas que descansan (D) este día:</h3>
+      <div class="candidates-list" id="restingRotasList"></div>
+      <h3>Estado de todas las rotas este día:</h3>
+      <div class="all-rotas-day-strip" id="allRotasDayStrip"></div>
+    </div>
+  </section>
+</div>
 
-  <script>
-    const ROTAS = [
-      "R1 / AM1", "R2 / AM2", "R3 / AM3", "R4 / AM4", "R5 / AM5",
-      "R6 / AM6", "R7 / AM7", "R8 / AM8", "R9 / AM9", "R10 / AM10"
-    ];
+<script>
+const ROTAS = Array.from({ length: 10 }, (_, i) => `R${i + 1} / AM${i + 1}`);
+const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+const DIAS_SEMANA_LARGO = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
 
-    const MESES = [
-      "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-      "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-    ];
-
-    const DIAS_SEMANA_LARGO = [
-      "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"
-    ];
-
- // "W" = blanco "1" -> T (Trabajo)
-// "L" = azul "L"   -> D (Descanso / Libre)
-// "F" = rosa "F"   -> F (Festivo)
-// "Y" = amarillo   -> T* (Especial)
+/* TURNOS 2027
+   Una línea por mes y un bloque por día, en orden (día 1, 2, 3...).
+   Cada bloque tiene 10 letras: R1, R2 ... R10.
+   W = Trabajo (T) · L = Descanso (D) · F = Festivo (F) · Y = Especial (T*) */
 const RAW_2027 = [
-  // ENERO
-  [
-  [
-      // ENERO
-      ["2027-01-01", "", ["F","F","F","F","F","F","F","F","F","F"]],
-      ["2027-01-02", "", ["W","W","L","L","W","W","L","L","L","W"]],
-      ["2027-01-03", "", ["W","L","L","W","W","L","L","L","W","W"]],
-      ["2027-01-04", "1", ["L","L","W","W","L","L","W","W","W","W"]],
-      ["2027-01-05", "1", ["L","W","W","L","L","W","W","W","W","L"]],
-      ["2027-01-06", "1", ["F","F","F","F","F","F","F","F","F","F"]],
-      ["2027-01-07", "1", ["W","W","W","L","W","W","W","W","L","L"]],
-      ["2027-01-08", "1", ["W","W","L","W","W","W","L","L","L","W"]],
-      ["2027-01-09", "1", ["W","L","L","W","W","L","L","L","W","W"]],
-      ["2027-01-10", "1", ["L","L","W","W","L","L","L","W","W","W"]],
-      ["2027-01-11", "2", ["L","W","W","L","L","W","W","W","W","L"]],
-      ["2027-01-12", "2", ["W","W","L","L","W","W","W","W","L","L"]],
-      ["2027-01-13", "2", ["W","W","L","L","W","W","W","L","L","L"]],
-      ["2027-01-14", "2", ["W","W","L","W","W","W","W","L","L","W"]],
-      ["2027-01-15", "2", ["W","L","W","W","W","L","L","L","W","W"]],
-      ["2027-01-16", "2", ["L","L","W","W","L","L","L","W","W","W"]],
-      ["2027-01-17", "2", ["L","W","W","L","L","L","W","W","W","L"]],
-      ["2027-01-18", "3", ["W","W","L","L","W","W","W","W","L","L"]],
-      ["2027-01-19", "3", ["W","L","L","W","W","W","W","L","L","W"]],
-      ["2027-01-20", "3", ["W","L","L","W","W","W","L","L","L","W"]],
-      ["2027-01-21", "3", ["W","L","W","W","W","W","L","L","W","W"]],
-      ["2027-01-22", "3", ["L","W","W","W","L","L","L","W","W","W"]],
-      ["2027-01-23", "3", ["L","W","W","L","L","L","W","W","W","L"]],
-      ["2027-01-24", "3", ["W","W","L","L","L","W","W","W","L","L"]],
-      ["2027-01-25", "4", ["W","L","L","W","W","W","W","L","L","W"]],
-      ["2027-01-26", "4", ["L","L","W","W","W","W","L","L","W","W"]],
-      ["2027-01-27", "4", ["L","L","W","W","W","L","L","L","W","W"]],
-      ["2027-01-28", "4", ["L","W","W","W","W","L","L","W","W","W"]],
-      ["2027-01-29", "4", ["W","W","W","L","L","L","W","W","W","L"]],
-      ["2027-01-30", "4", ["W","W","L","L","L","W","W","W","L","L"]],
-      ["2027-01-31", "4", ["W","L","L","L","W","W","W","L","L","W"]],
-      // FEBRERO
-      ["2027-02-01", "5", ["L","L","W","W","W","W","L","L","W","W"]],
-      ["2027-02-02", "5", ["L","W","W","W","W","L","L","W","W","L"]],
-      ["2027-02-03", "5", ["L","W","W","W","L","L","L","W","W","L"]],
-      ["2027-02-04", "5", ["W","W","W","W","L","L","W","W","W","L"]],
-      ["2027-02-05", "5", ["W","W","L","L","L","W","W","W","L","W"]],
-      ["2027-02-06", "5", ["W","L","L","L","W","W","W","L","L","W"]],
-      ["2027-02-07", "5", ["L","L","L","W","W","W","L","L","W","W"]],
-      ["2027-02-08", "6", ["L","W","W","W","W","L","L","W","W","L"]],
-      ["2027-02-09", "6", ["W","W","W","W","L","L","W","W","L","L"]],
-      ["2027-02-10", "6", ["W","W","W","L","L","L","W","W","L","L"]],
-      ["2027-02-11", "6", ["W","W","W","L","L","W","W","W","L","W"]],
-      ["2027-02-12", "6", ["W","L","L","L","W","W","W","L","W","W"]],
-      ["2027-02-13", "6", ["L","L","L","W","W","W","L","L","W","W"]],
-      ["2027-02-14", "6", ["L","L","W","W","W","L","L","W","W","L"]],
-      ["2027-02-15", "7", ["W","W","W","W","L","L","W","W","L","L"]],
-      ["2027-02-16", "7", ["W","W","W","L","L","W","W","L","L","W"]],
-      ["2027-02-17", "7", ["W","W","L","L","L","W","W","L","L","W"]],
-      ["2027-02-18", "7", ["W","W","L","L","W","W","W","L","W","W"]],
-      ["2027-02-19", "7", ["L","L","L","W","W","W","L","W","W","W"]],
-      ["2027-02-20", "7", ["L","L","W","W","W","L","L","W","W","L"]],
-      ["2027-02-21", "7", ["L","W","W","W","L","L","W","W","L","L"]],
-      ["2027-02-22", "8", ["W","W","W","L","L","W","W","L","L","W"]],
-      ["2027-02-23", "8", ["W","W","L","L","W","W","L","L","W","W"]],
-      ["2027-02-24", "8", ["W","L","L","L","W","W","L","L","W","W"]],
-      ["2027-02-25", "8", ["W","L","L","W","W","W","Y","W","W","W"]],
-      ["2027-02-26", "8", ["L","L","W","W","W","L","W","W","W","L"]],
-      ["2027-02-27", "8", ["L","W","W","W","L","L","W","W","L","L"]],
-      ["2027-02-28", "8", ["W","W","W","L","L","W","W","L","L","L"]],
-      // MARZO
-      ["2027-03-01", "9", ["F","F","F","F","F","F","F","F","F","F"]],
-      ["2027-03-02", "9", ["W","L","L","W","W","L","L","W","W","W"]],
-      ["2027-03-03", "9", ["L","L","Y","W","W","L","L","W","W","W"]],
-      ["2027-03-04", "9", ["L","L","W","W","W","L","W","W","W","W"]],
-      ["2027-03-05", "9", ["L","W","W","W","L","W","W","W","L","L"]],
-      ["2027-03-06", "9", ["W","W","W","L","L","W","W","L","L","L"]],
-      ["2027-03-07", "9", ["W","W","L","L","W","W","L","L","Y","W"]],
-      ["2027-03-08", "10", ["W","L","L","W","W","L","L","W","W","W"]],
-      ["2027-03-09", "10", ["L","L","W","W","Y","L","W","W","W","W"]],
-      ["2027-03-10", "10", ["L","Y","W","W","L","Y","W","W","W","Y"]],
-      ["2027-03-11", "10", ["Y","W","W","W","L","W","W","W","W","L"]],
-      ["2027-03-12", "10", ["W","W","W","L","W","W","W","Y","L","L"]],
-      ["2027-03-13", "10", ["W","W","L","L","W","W","L","L","L","W"]],
-      ["2027-03-14", "10", ["W","L","L","W","W","L","L","L","W","W"]],
-      ["2027-03-15", "11", ["L","L","W","W","L","L","W","W","W","W"]],
-      ["2027-03-16", "11", ["L","W","W","Y","L","W","W","W","W","L"]],
-      ["2027-03-17", "11", ["L","W","W","L","L","W","W","W","L","L"]],
-      ["2027-03-18", "11", ["W","W","W","L","W","W","W","W","L","L"]],
-      ["2027-03-19", "11", ["W","W","L","W","W","W","L","L","L","W"]],
-      ["2027-03-20", "11", ["W","L","L","W","W","L","L","L","W","W"]],
-      ["2027-03-21", "11", ["L","L","W","W","L","L","L","W","W","W"]],
-      ["2027-03-22", "12", ["L","W","W","L","L","W","W","W","W","L"]],
-      ["2027-03-23", "12", ["W","W","L","L","W","W","W","W","L","L"]],
-      ["2027-03-24", "12", ["W","W","L","L","W","W","W","L","L","L"]],
-      ["2027-03-25", "12", ["F","F","F","F","F","F","F","F","F","F"]],
-      ["2027-03-26", "12", ["F","F","F","F","F","F","F","F","F","F"]],
-      ["2027-03-27", "12", ["L","L","W","W","L","L","L","W","W","W"]],
-      ["2027-03-28", "12", ["L","W","W","L","L","L","W","W","W","L"]],
-      ["2027-03-29", "13", ["W","W","L","L","W","W","W","W","L","L"]],
-      ["2027-03-30", "13", ["W","L","L","W","W","W","W","L","L","W"]],
-      ["2027-03-31", "13", ["W","L","L","W","W","W","L","L","L","W"]],
-      // ABRIL
-      ["2027-04-01", "13", ["W","L","W","W","W","W","L","L","W","W"]],
-      ["2027-04-02", "13", ["L","W","W","W","L","L","L","W","W","W"]],
-      ["2027-04-03", "13", ["L","W","W","L","L","L","W","W","W","L"]],
-      ["2027-04-04", "13", ["W","W","L","L","L","W","W","W","L","L"]],
-      ["2027-04-05", "14", ["W","L","L","W","W","W","W","L","L","W"]],
-      ["2027-04-06", "14", ["L","L","W","W","W","W","L","L","W","W"]],
-      ["2027-04-07", "14", ["L","L","W","W","W","L","L","L","W","W"]],
-      ["2027-04-08", "14", ["L","W","W","W","W","L","L","W","W","W"]],
-      ["2027-04-09", "14", ["W","W","W","L","L","L","W","W","W","L"]],
-      ["2027-04-10", "14", ["W","W","L","L","L","W","W","W","L","L"]],
-      ["2027-04-11", "14", ["W","L","L","L","W","W","W","L","L","W"]],
-      ["2027-04-12", "15", ["L","L","W","W","W","W","L","L","W","W"]],
-      ["2027-04-13", "15", ["L","W","W","W","W","L","L","W","W","L"]],
-      ["2027-04-14", "15", ["F","F","F","F","F","F","F","F","F","F"]],
-      ["2027-04-15", "15", ["W","W","W","W","L","L","W","W","W","L"]],
-      ["2027-04-16", "15", ["W","W","L","L","L","W","W","W","L","W"]],
-      ["2027-04-17", "15", ["W","L","L","L","W","W","W","L","L","W"]],
-      ["2027-04-18", "15", ["L","L","L","W","W","W","L","L","W","W"]],
-      ["2027-04-19", "16", ["L","W","W","W","W","L","L","W","W","L"]],
-      ["2027-04-20", "16", ["W","W","W","W","L","L","W","W","L","L"]],
-      ["2027-04-21", "16", ["W","W","W","L","L","L","W","W","L","L"]],
-      ["2027-04-22", "16", ["W","W","W","L","L","W","W","W","L","W"]],
-      ["2027-04-23", "16", ["W","L","L","L","W","W","W","L","W","W"]],
-      ["2027-04-24", "16", ["L","L","L","W","W","W","L","L","W","W"]],
-      ["2027-04-25", "16", ["L","L","W","W","W","L","L","W","W","L"]],
-      ["2027-04-26", "17", ["W","W","W","W","L","L","W","W","L","L"]],
-      ["2027-04-27", "17", ["W","W","W","L","L","W","W","L","L","W"]],
-      ["2027-04-28", "17", ["W","W","L","L","L","W","W","L","L","W"]],
-      ["2027-04-29", "17", ["W","W","L","L","W","W","W","L","W","W"]],
-      ["2027-04-30", "17", ["L","L","L","W","W","W","L","W","W","W"]],
-      // MAYO
-      ["2027-05-01", "17", ["F","F","F","F","F","F","F","F","F","F"]],
-      ["2027-05-02", "17", ["L","W","W","W","L","L","W","W","L","L"]],
-      ["2027-05-03", "18", ["W","W","W","L","L","W","W","L","L","W"]],
-      ["2027-05-04", "18", ["W","W","L","L","W","W","L","L","W","W"]],
-      ["2027-05-05", "18", ["W","L","L","L","W","W","L","L","W","W"]],
-      ["2027-05-06", "18", ["W","L","L","W","W","W","L","W","W","W"]],
-      ["2027-05-07", "18", ["L","L","W","W","W","L","W","W","W","L"]],
-      ["2027-05-08", "18", ["L","W","W","W","L","L","W","W","L","L"]],
-      ["2027-05-09", "18", ["W","W","W","L","L","W","W","L","L","L"]],
-      ["2027-05-10", "19", ["W","W","L","L","W","W","L","L","W","W"]],
-      ["2027-05-11", "19", ["W","L","L","W","W","L","L","W","W","W"]],
-      ["2027-05-12", "19", ["L","L","L","W","W","L","L","W","W","W"]],
-      ["2027-05-13", "19", ["L","L","W","W","W","L","W","W","W","W"]],
-      ["2027-05-14", "19", ["L","W","W","W","L","W","W","W","L","L"]],
-      ["2027-05-15", "19", ["W","W","W","L","L","W","W","L","L","L"]],
-      ["2027-05-16", "19", ["W","W","L","L","W","W","L","L","L","W"]],
-      ["2027-05-17", "20", ["W","L","L","W","W","L","L","W","W","W"]],
-      ["2027-05-18", "20", ["L","L","W","W","L","L","W","W","W","W"]],
-      ["2027-05-19", "20", ["L","L","W","W","L","L","W","W","W","L"]],
-      ["2027-05-20", "20", ["L","W","W","W","L","W","W","W","W","L"]],
-      ["2027-05-21", "20", ["W","W","W","L","W","W","W","L","L","L"]],
-      ["2027-05-22", "20", ["W","W","L","L","W","W","L","L","L","W"]],
-      ["2027-05-23", "20", ["W","L","L","W","W","L","L","L","W","W"]],
-      ["2027-05-24", "21", ["L","L","W","W","L","L","W","W","W","W"]],
-      ["2027-05-25", "21", ["L","W","W","L","L","W","W","W","W","L"]],
-      ["2027-05-26", "21", ["L","W","W","L","L","W","W","W","L","L"]],
-      ["2027-05-27", "21", ["F","F","F","F","F","F","F","F","F","F"]],
-      ["2027-05-28", "21", ["W","W","L","W","W","W","L","L","L","W"]],
-      ["2027-05-29", "21", ["W","L","L","W","W","L","L","L","W","W"]],
-      ["2027-05-30", "21", ["L","L","W","W","L","L","L","W","W","W"]],
-      ["2027-05-31", "22", ["L","W","W","L","L","W","W","W","W","L"]],
-      // JUNIO
-      ["2027-06-01", "22", ["W","W","L","L","W","W","W","W","L","L"]],
-      ["2027-06-02", "22", ["W","W","L","L","W","W","W","L","L","L"]],
-      ["2027-06-03", "22", ["W","W","L","W","W","W","W","L","L","W"]],
-      ["2027-06-04", "22", ["W","L","W","W","W","L","L","L","W","W"]],
-      ["2027-06-05", "22", ["L","L","W","W","L","L","L","W","W","W"]],
-      ["2027-06-06", "22", ["L","W","W","L","L","L","W","W","W","L"]],
-      ["2027-06-07", "23", ["W","W","L","L","W","W","W","W","L","L"]],
-      ["2027-06-08", "23", ["W","L","L","W","W","W","W","L","L","W"]],
-      ["2027-06-09", "23", ["W","L","L","W","W","W","L","L","L","W"]],
-      ["2027-06-10", "23", ["W","L","W","W","W","W","L","L","W","W"]],
-      ["2027-06-11", "23", ["L","W","W","W","L","L","L","W","W","W"]],
-      ["2027-06-12", "23", ["L","W","W","L","L","L","W","W","W","L"]],
-      ["2027-06-13", "23", ["W","W","L","L","L","W","W","W","L","L"]],
-      ["2027-06-14", "24", ["W","L","L","W","W","W","W","L","L","W"]],
-      ["2027-06-15", "24", ["L","L","W","W","W","W","L","L","W","W"]],
-      ["2027-06-16", "24", ["L","L","W","W","W","L","L","L","W","W"]],
-      ["2027-06-17", "24", ["L","W","W","W","W","L","L","W","W","W"]],
-      ["2027-06-18", "24", ["W","W","W","L","L","L","W","W","W","L"]],
-      ["2027-06-19", "24", ["W","W","L","L","L","W","W","W","L","L"]],
-      ["2027-06-20", "24", ["W","L","L","L","W","W","W","L","L","W"]],
-      ["2027-06-21", "25", ["L","L","W","W","W","W","L","L","W","W"]],
-      ["2027-06-22", "25", ["L","W","W","W","W","L","L","W","W","L"]],
-      ["2027-06-23", "25", ["L","W","W","W","L","L","L","W","W","L"]],
-      ["2027-06-24", "25", ["W","W","W","W","L","L","W","W","W","L"]],
-      ["2027-06-25", "25", ["W","W","L","L","L","W","W","W","L","W"]],
-      ["2027-06-26", "25", ["W","L","L","L","W","W","W","L","L","W"]],
-      ["2027-06-27", "25", ["L","L","L","W","W","W","L","L","W","W"]],
-      ["2027-06-28", "26", ["L","W","W","W","W","L","L","W","W","L"]],
-      ["2027-06-29", "26", ["W","W","W","W","L","L","W","W","L","L"]],
-      ["2027-06-30", "26", ["W","W","W","L","L","L","W","W","L","L"]],
-      // JULIO
-      ["2027-07-01", "26", ["W","W","W","L","L","W","W","W","L","W"]],
-      ["2027-07-02", "26", ["W","L","L","L","W","W","W","L","W","W"]],
-      ["2027-07-03", "26", ["L","L","L","W","W","W","L","L","W","W"]],
-      ["2027-07-04", "26", ["L","L","W","W","W","L","L","W","W","L"]],
-      ["2027-07-05", "27", ["W","W","W","W","L","L","W","W","L","L"]],
-      ["2027-07-06", "27", ["W","W","W","L","L","W","W","L","L","W"]],
-      ["2027-07-07", "27", ["W","W","L","L","Y","W","W","L","L","W"]],
-      ["2027-07-08", "27", ["W","W","L","L","W","W","W","L","W","W"]],
-      ["2027-07-09", "27", ["L","L","L","W","W","W","L","W","W","W"]],
-      ["2027-07-10", "27", ["L","L","W","W","W","L","L","W","W","L"]],
-      ["2027-07-11", "27", ["L","W","W","W","L","L","W","W","L","L"]],
-      ["2027-07-12", "28", ["W","W","W","Y","L","W","W","Y","L","W"]],
-      ["2027-07-13", "28", ["W","W","Y","L","W","W","Y","L","W","W"]],
-      ["2027-07-14", "28", ["W","Y","L","L","W","W","L","L","W","W"]],
-      ["2027-07-15", "28", ["W","L","L","W","W","W","L","W","W","W"]],
-      ["2027-07-16", "28", ["L","L","W","W","W","L","W","W","W","Y"]],
-      ["2027-07-17", "28", ["L","W","W","W","L","L","W","W","L","L"]],
-      ["2027-07-18", "28", ["W","W","W","L","L","W","W","L","L","L"]],
-      ["2027-07-19", "29", ["W","W","L","L","W","W","L","L","W","W"]],
-      ["2027-07-20", "29", ["W","L","L","W","W","Y","L","W","W","W"]],
-      ["2027-07-21", "29", ["Y","L","L","W","W","L","L","W","W","W"]],
-      ["2027-07-22", "29", ["L","L","W","W","W","L","W","W","W","W"]],
-      ["2027-07-23", "29", ["L","W","W","W","L","W","W","W","L","L"]],
-      ["2027-07-24", "29", ["W","W","W","L","L","W","W","L","L","L"]],
-      ["2027-07-25", "29", ["W","W","L","L","W","W","L","L","L","W"]],
-      ["2027-07-26", "30", ["W","L","L","W","W","L","L","W","W","W"]],
-      ["2027-07-27", "30", ["L","L","W","W","L","L","W","W","W","W"]],
-      ["2027-07-28", "30", ["L","L","W","W","L","L","W","W","W","L"]],
-      ["2027-07-29", "30", ["L","W","W","W","L","W","W","W","W","L"]],
-      ["2027-07-30", "30", ["W","W","W","L","W","W","W","L","L","L"]],
-      ["2027-07-31", "30", ["W","W","L","L","W","W","L","L","L","W"]],
-      // AGOSTO
-      ["2027-08-01", "30", ["W","L","L","W","W","L","L","L","W","W"]],
-      ["2027-08-02", "31", ["L","L","W","W","L","L","W","W","W","W"]],
-      ["2027-08-03", "31", ["L","W","W","L","L","W","W","W","W","L"]],
-      ["2027-08-04", "31", ["L","W","W","L","L","W","W","W","L","L"]],
-      ["2027-08-05", "31", ["W","W","W","L","W","W","W","W","L","L"]],
-      ["2027-08-06", "31", ["W","W","L","W","W","W","L","L","L","W"]],
-      ["2027-08-07", "31", ["W","L","L","W","W","L","L","L","W","W"]],
-      ["2027-08-08", "31", ["L","L","W","W","L","L","L","W","W","W"]],
-      ["2027-08-09", "32", ["L","W","W","L","L","W","W","W","W","L"]],
-      ["2027-08-10", "32", ["W","W","L","L","W","W","W","W","L","L"]],
-      ["2027-08-11", "32", ["W","W","L","L","W","W","W","L","L","L"]],
-      ["2027-08-12", "32", ["W","W","L","W","W","W","W","L","L","W"]],
-      ["2027-08-13", "32", ["W","L","W","W","W","L","L","L","W","W"]],
-      ["2027-08-14", "32", ["L","L","W","W","L","L","L","W","W","W"]],
-      ["2027-08-15", "32", ["L","W","W","L","L","L","W","W","W","L"]],
-      ["2027-08-16", "33", ["F","F","F","F","F","F","F","F","F","F"]],
-      ["2027-08-17", "33", ["W","L","L","W","W","W","W","L","L","W"]],
-      ["2027-08-18", "33", ["W","L","L","W","W","W","L","L","L","W"]],
-      ["2027-08-19", "33", ["W","L","W","W","W","W","L","L","W","W"]],
-      ["2027-08-20", "33", ["L","W","W","W","L","L","L","W","W","W"]],
-      ["2027-08-21", "33", ["L","W","W","L","L","L","W","W","W","L"]],
-      ["2027-08-22", "33", ["W","W","L","L","L","W","W","W","L","L"]],
-      ["2027-08-23", "34", ["W","L","L","W","W","W","W","L","L","W"]],
-      ["2027-08-24", "34", ["L","L","W","W","W","W","L","L","W","W"]],
-      ["2027-08-25", "34", ["L","L","W","W","W","L","L","L","W","W"]],
-      ["2027-08-26", "34", ["L","W","W","W","W","L","L","W","W","W"]],
-      ["2027-08-27", "34", ["W","W","W","L","L","L","W","W","W","L"]],
-      ["2027-08-28", "34", ["W","W","L","L","L","W","W","W","L","L"]],
-      ["2027-08-29", "34", ["W","L","L","L","W","W","W","L","L","W"]],
-      ["2027-08-30", "35", ["L","L","W","W","W","W","L","L","W","W"]],
-      ["2027-08-31", "35", ["L","W","W","W","W","L","L","W","W","L"]],
-      // SEPTIEMBRE
-      ["2027-09-01", "35", ["L","W","W","W","L","L","L","W","W","L"]],
-      ["2027-09-02", "35", ["W","W","W","W","L","L","W","W","W","L"]],
-      ["2027-09-03", "35", ["W","W","L","L","L","W","W","W","L","W"]],
-      ["2027-09-04", "35", ["W","L","L","L","W","W","W","L","L","W"]],
-      ["2027-09-05", "35", ["L","L","L","W","W","W","L","L","W","W"]],
-      ["2027-09-06", "36", ["L","W","W","W","W","L","L","W","W","L"]],
-      ["2027-09-07", "36", ["W","W","W","W","L","L","W","W","L","L"]],
-      ["2027-09-08", "36", ["W","W","W","L","L","L","W","W","L","L"]],
-      ["2027-09-09", "36", ["W","W","W","L","L","W","W","W","L","W"]],
-      ["2027-09-10", "36", ["W","L","L","L","W","W","W","L","W","W"]],
-      ["2027-09-11", "36", ["L","L","L","W","W","W","L","L","W","W"]],
-      ["2027-09-12", "36", ["L","L","W","W","W","L","L","W","W","L"]],
-      ["2027-09-13", "37", ["W","W","W","W","L","L","W","W","L","L"]],
-      ["2027-09-14", "37", ["W","W","W","L","L","W","W","L","L","W"]],
-      ["2027-09-15", "37", ["W","W","L","L","L","W","W","L","L","W"]],
-      ["2027-09-16", "37", ["W","W","L","L","W","W","W","L","W","W"]],
-      ["2027-09-17", "37", ["L","L","L","W","W","W","L","W","W","W"]],
-      ["2027-09-18", "37", ["L","L","W","W","W","L","L","W","W","L"]],
-      ["2027-09-19", "37", ["L","W","W","W","L","L","W","W","L","L"]],
-      ["2027-09-20", "38", ["W","W","W","L","L","W","W","L","L","W"]],
-      ["2027-09-21", "38", ["W","W","L","L","W","W","L","L","W","W"]],
-      ["2027-09-22", "38", ["W","L","L","L","W","W","L","L","W","W"]],
-      ["2027-09-23", "38", ["W","L","L","W","W","W","L","W","W","W"]],
-      ["2027-09-24", "38", ["L","L","W","W","W","L","W","W","W","L"]],
-      ["2027-09-25", "38", ["L","W","W","W","L","L","W","W","L","L"]],
-      ["2027-09-26", "38", ["W","W","W","L","L","W","W","L","L","L"]],
-      ["2027-09-27", "39", ["W","W","L","L","W","W","L","L","W","W"]],
-      ["2027-09-28", "39", ["W","L","L","W","W","L","L","W","W","W"]],
-      ["2027-09-29", "39", ["L","L","L","W","W","L","L","W","W","W"]],
-      ["2027-09-30", "39", ["L","L","W","W","W","L","W","W","W","W"]],
-      // OCTUBRE
-      ["2027-10-01", "39", ["L","W","W","W","L","W","W","W","L","L"]],
-      ["2027-10-02", "39", ["W","W","W","L","L","W","W","L","L","L"]],
-      ["2027-10-03", "39", ["W","W","L","L","W","W","L","L","L","W"]],
-      ["2027-10-04", "40", ["W","L","L","W","W","L","L","W","W","W"]],
-      ["2027-10-05", "40", ["L","L","W","W","L","L","W","W","W","W"]],
-      ["2027-10-06", "40", ["L","L","W","W","L","L","W","W","W","L"]],
-      ["2027-10-07", "40", ["L","W","W","W","L","W","W","W","W","L"]],
-      ["2027-10-08", "40", ["W","W","W","L","W","W","W","L","L","L"]],
-      ["2027-10-09", "40", ["W","W","L","L","W","W","L","L","L","W"]],
-      ["2027-10-10", "40", ["W","L","L","W","W","L","L","L","W","W"]],
-      ["2027-10-11", "41", ["L","L","W","W","L","L","W","W","W","W"]],
-      ["2027-10-12", "41", ["F","F","F","F","F","F","F","F","F","F"]],
-      ["2027-10-13", "41", ["L","W","W","L","L","W","W","W","L","L"]],
-      ["2027-10-14", "41", ["W","W","W","L","W","W","W","W","L","L"]],
-      ["2027-10-15", "41", ["W","W","L","W","W","W","L","L","L","W"]],
-      ["2027-10-16", "41", ["W","L","L","W","W","L","L","L","W","W"]],
-      ["2027-10-17", "41", ["L","L","W","W","L","L","L","W","W","W"]],
-      ["2027-10-18", "42", ["L","W","W","L","L","W","W","W","W","L"]],
-      ["2027-10-19", "42", ["W","W","L","L","W","W","W","W","L","L"]],
-      ["2027-10-20", "42", ["W","W","L","L","W","W","W","L","L","L"]],
-      ["2027-10-21", "42", ["W","W","L","W","W","W","W","L","L","W"]],
-      ["2027-10-22", "42", ["W","L","W","W","W","L","L","L","W","W"]],
-      ["2027-10-23", "42", ["L","L","W","W","L","L","L","W","W","W"]],
-      ["2027-10-24", "42", ["L","W","W","L","L","L","W","W","W","L"]],
-      ["2027-10-25", "43", ["W","W","L","L","W","W","W","W","L","L"]],
-      ["2027-10-26", "43", ["W","L","L","W","W","W","W","L","L","W"]],
-      ["2027-10-27", "43", ["W","L","L","W","W","W","L","L","L","W"]],
-      ["2027-10-28", "43", ["W","L","W","W","W","W","L","L","W","W"]],
-      ["2027-10-29", "43", ["L","W","W","W","L","L","L","W","W","W"]],
-      ["2027-10-30", "43", ["L","W","W","L","L","L","W","W","W","L"]],
-      ["2027-10-31", "43", ["W","W","L","L","L","W","W","W","L","L"]],
-      // NOVIEMBRE
-      ["2027-11-01", "44", ["F","F","F","F","F","F","F","F","F","F"]],
-      ["2027-11-02", "44", ["L","L","W","W","W","W","L","L","W","W"]],
-      ["2027-11-03", "44", ["L","L","W","W","W","L","L","L","W","W"]],
-      ["2027-11-04", "44", ["L","W","W","W","W","L","L","W","W","W"]],
-      ["2027-11-05", "44", ["W","W","W","L","L","L","W","W","W","L"]],
-      ["2027-11-06", "44", ["W","W","L","L","L","W","W","W","L","L"]],
-      ["2027-11-07", "44", ["W","L","L","L","W","W","W","L","L","W"]],
-      ["2027-11-08", "45", ["L","L","W","W","W","W","L","L","W","W"]],
-      ["2027-11-09", "45", ["L","W","W","W","W","L","L","W","W","L"]],
-      ["2027-11-10", "45", ["Y","W","W","W","L","L","L","W","W","L"]],
-      ["2027-11-11", "45", ["W","W","W","W","L","L","W","W","W","L"]],
-      ["2027-11-12", "45", ["W","W","L","L","L","W","W","W","L","W"]],
-      ["2027-11-13", "45", ["W","L","L","L","W","W","W","L","L","W"]],
-      ["2027-11-14", "45", ["L","L","L","W","W","W","L","L","W","W"]],
-      ["2027-11-15", "46", ["L","W","W","W","W","L","L","W","W","L"]],
-      ["2027-11-16", "46", ["W","W","W","W","L","L","W","W","L","L"]],
-      ["2027-11-17", "46", ["W","W","W","L","L","Y","W","W","L","Y"]],
-      ["2027-11-18", "46", ["W","W","W","L","L","W","W","W","L","W"]],
-      ["2027-11-19", "46", ["W","L","L","L","W","W","W","L","W","W"]],
-      ["2027-11-20", "46", ["L","L","L","W","W","W","L","L","W","W"]],
-      ["2027-11-21", "46", ["L","L","W","W","W","L","L","W","W","L"]],
-      ["2027-11-22", "47", ["W","W","W","W","Y","L","W","W","Y","L"]],
-      ["2027-11-23", "47", ["W","W","W","Y","L","W","W","Y","L","W"]],
-      ["2027-11-24", "47", ["W","W","Y","L","L","W","W","L","L","W"]],
-      ["2027-11-25", "47", ["W","W","L","L","W","W","W","L","W","W"]],
-      ["2027-11-26", "47", ["L","L","L","W","W","W","L","W","W","W"]],
-      ["2027-11-27", "47", ["L","L","W","W","W","L","L","W","W","L"]],
-      ["2027-11-28", "47", ["L","W","W","W","L","L","W","W","L","L"]],
-      ["2027-11-29", "48", ["W","W","W","L","L","W","W","L","L","W"]],
-      ["2027-11-30", "48", ["W","W","L","L","W","W","Y","L","W","W"]],
-      // DICIEMBRE
-      ["2027-12-01", "48", ["W","Y","L","L","W","W","L","L","W","W"]],
-      ["2027-12-02", "48", ["W","L","L","W","W","W","L","W","W","W"]],
-      ["2027-12-03", "48", ["L","L","W","W","W","L","W","W","W","L"]],
-      ["2027-12-04", "48", ["L","W","W","W","L","L","W","W","L","L"]],
-      ["2027-12-05", "48", ["W","W","W","L","L","W","W","L","L","L"]],
-      ["2027-12-06", "49", ["F","F","F","F","F","F","F","F","F","F"]],
-      ["2027-12-07", "49", ["W","L","L","W","W","L","L","W","W","W"]],
-      ["2027-12-08", "49", ["F","F","F","F","F","F","F","F","F","F"]],
-      ["2027-12-09", "49", ["L","L","W","W","W","L","W","W","W","W"]],
-      ["2027-12-10", "49", ["L","W","W","W","L","W","W","W","L","L"]],
-      ["2027-12-11", "49", ["W","W","W","L","L","W","W","L","L","L"]],
-      ["2027-12-12", "49", ["W","W","L","L","W","W","L","L","L","W"]],
-      ["2027-12-13", "50", ["W","L","L","W","W","L","L","W","W","W"]],
-      ["2027-12-14", "50", ["L","L","W","W","L","L","W","W","W","W"]],
-      ["2027-12-15", "50", ["L","Y","W","W","L","Y","W","W","W","L"]],
-      ["2027-12-16", "50", ["L","W","W","W","L","W","W","W","W","L"]],
-      ["2027-12-17", "50", ["W","W","W","L","W","W","W","Y","L","L"]],
-      ["2027-12-18", "50", ["W","W","L","L","W","W","L","L","L","W"]],
-      ["2027-12-19", "50", ["W","L","L","W","W","L","L","L","W","W"]],
-      ["2027-12-20", "51", ["Y","L","W","W","Y","L","W","W","W","W"]],
-      ["2027-12-21", "51", ["L","W","W","Y","L","W","W","W","W","Y"]],
-      ["2027-12-22", "51", ["L","W","W","L","L","W","W","W","Y","L"]],
-      ["2027-12-23", "51", ["W","W","W","L","W","W","W","W","L","L"]],
-      ["2027-12-24", "51", ["W","W","L","W","W","W","L","L","L","W"]],
-      ["2027-12-25", "51", ["F","F","F","F","F","F","F","F","F","F"]],
-      ["2027-12-26", "51", ["L","L","W","W","L","L","L","W","W","W"]],
-      ["2027-12-27", "52", ["L","W","W","L","L","W","W","W","W","L"]],
-      ["2027-12-28", "52", ["W","W","Y","L","W","W","W","W","L","L"]],
-      ["2027-12-29", "52", ["W","W","L","L","W","W","W","L","L","L"]],
-      ["2027-12-30", "52", ["W","W","L","W","W","W","W","L","L","W"]],
-      ["2027-12-31", "52", ["W","L","W","W","W","L","L","L","W","W"]]
-    ];
-```[cite: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+  // Enero
+  `FFFFFFFFFF WWLLWWLLLW WLLWWLLLWW LLWWLLWWWW LWWLLWWWWL FFFFFFFFFF WWWLWWWWLL WWLWWWLLLW WLLWWLLLWW LLWWLLLWWW
+   LWWLLWWWWL WWLLWWWWLL WWLLWWWLLL WWLWWWWLLW WLWWWLLLWW LLWWLLLWWW LWWLLLWWWL WWLLWWWWLL WLLWWWWLLW WLLWWWLLLW
+   WLWWWWLLWW LWWWLLLWWW LWWLLLWWWL WWLLLWWWLL WLLWWWWLLW LLWWWWLLWW LLWWWLLLWW LWWWWLLWWW WWWLLLWWWL WWLLLWWWLL
+   WLLLWWWLLW`,
+  // Febrero
+  `LLWWWWLLWW LWWWWLLWWL LWWWLLLWWL WWWWLLWWWL WWLLLWWWLW WLLLWWWLLW LLLWWWLLWW LWWWWLLWWL WWWWLLWWLL WWWLLLWWLL
+   WWWLLWWWLW WLLLWWWLWW LLLWWWLLWW LLWWWLLWWL WWWWLLWWLL WWWLLWWLLW WWLLLWWLLW WWLLWWWLWW LLLWWWLWWW LLWWWLLWWL
+   LWWWLLWWLL WWWLLWWLLW WWLLWWLLWW WLLLWWLLWW WLLWWWYWWW LLWWWLWWWL LWWWLLWWLL WWWLLWWLLL`,
+  // Marzo
+  `FFFFFFFFFF WLLWWLLWWW LLYWWLLWWW LLWWWLWWWW LWWWLWWWLL WWWLLWWLLL WWLLWWLLYW WLLWWLLWWW LLWWYLWWWW LYWWLYWWWY
+   YWWWLWWWWL WWWLWWWYLL WWLLWWLLLW WLLWWLLLWW LLWWLLWWWW LWWYLWWWWL LWWLLWWWLL WWWLWWWWLL WWLWWWLLLW WLLWWLLLWW
+   LLWWLLLWWW LWWLLWWWWL WWLLWWWWLL WWLLWWWLLL FFFFFFFFFF FFFFFFFFFF LLWWLLLWWW LWWLLLWWWL WWLLWWWWLL WLLWWWWLLW
+   WLLWWWLLLW`,
+  // Abril
+  `WLWWWWLLWW LWWWLLLWWW LWWLLLWWWL WWLLLWWWLL WLLWWWWLLW LLWWWWLLWW LLWWWLLLWW LWWWWLLWWW WWWLLLWWWL WWLLLWWWLL
+   WLLLWWWLLW LLWWWWLLWW LWWWWLLWWL FFFFFFFFFF WWWWLLWWWL WWLLLWWWLW WLLLWWWLLW LLLWWWLLWW LWWWWLLWWL WWWWLLWWLL
+   WWWLLWWLLW WWWLLWWWLW WLLLWWWLWW LLLWWWLLWW LLWWWLLWWL WWWWLLWWLL WWWLLWWLLW WWLLLWWLLW WWLLWWWLWW LLLWWWLWWW`,
+  // Mayo
+  `FFFFFFFFFF LWWWLLWWLL WWWLLWWLLW WWLLWWLLWW WLLLWWLLWW WLLWWWLWWW LLWWWLWWWL LWWWLLWWLL WWWLLWWLLL WWLLWWLLWW
+   WLLWWLLWWW LLLWWLLWWW LLWWWLWWWW LWWWLWWWLL WWWLLWWLLL WWLLWWLLLW WLLWWLLWWW LLWWLLWWWW LLWWLLWWWL LWWWLWWWWL
+   WWWLWWWLLL WWLLWWLLLW WLLWWLLLWW LLWWLLWWWW LWWLLWWWWL LWWLLWWWLL FFFFFFFFFF WWLWWWLLLW WLLWWLLLWW LLWWLLLWWW
+   LWWLLWWWWL`,
+  // Junio
+  `WWLLWWWWLL WWLLWWWLLL WWLWWWWLLW WLWWWLLLWW LLWWLLLWWW LWWLLLWWWL WWLLWWWWLL WLLWWWWLLW WLLWWWLLLW WLWWWWLLWW
+   LWWWLLLWWW LWWLLLWWWL WWLLLWWWLL WLLWWWWLLW LLWWWWLLWW LLWWWLLLWW LWWWWLLWWW WWWLLLWWWL WWLLLWWWLL WLLLWWWLLW
+   LLWWWWLLWW LWWWWLLWWL LWWWLLLWWL WWWWLLWWWL WWLLLWWWLW WLLLWWWLLW LLLWWWLLWW LWWWWLLWWL WWWWLLWWLL WWWLLLWWLL`,
+  // Julio
+  `WWWLLWWWLW WLLLWWWLWW LLLWWWLLWW LLWWWLLWWL WWWWLLWWLL WWWLLWWLLW WWLLYWWLLW WWLLWWWLWW LLLWWWLWWW LLWWWLLWWL
+   LWWWLLWWLL WWWYLWWYLW WWYLWWYLWW WYLLWWLLWW WLLWWWLWWW LLWWWLWWWY LWWWLLWWLL WWWLLWWLLL WWLLWWLLWW WLLWWYLWWW
+   YLLWWLLWWW LLWWWLWWWW LWWWLWWWLL WWWLLWWLLL WWLLWWLLLW WLLWWLLWWW LLWWLLWWWW LLWWLLWWWL LWWWLWWWWL WWWLWWWLLL
+   WWLLWWLLLW`,
+  // Agosto
+  `WLLWWLLLWW LLWWLLWWWW LWWLLWWWWL LWWLLWWWLL WWWLWWWWLL WWLWWWLLLW WLLWWLLLWW LLWWLLLWWW LWWLLWWWWL WWLLWWWWLL
+   WWLLWWWLLL WWLWWWWLLW WLWWWLLLWW LLWWLLLWWW LWWLLLWWWL FFFFFFFFFF WLLWWWWLLW WLLWWWLLLW WLWWWWLLWW LWWWLLLWWW
+   LWWLLLWWWL WWLLLWWWLL WLLWWWWLLW LLWWWWLLWW LLWWWLLLWW LWWWWLLWWW WWWLLLWWWL WWLLLWWWLL WLLLWWWLLW LLWWWWLLWW
+   LWWWWLLWWL`,
+  // Septiembre
+  `LWWWLLLWWL WWWWLLWWWL WWLLLWWWLW WLLLWWWLLW LLLWWWLLWW LWWWWLLWWL WWWWLLWWLL WWWLLLWWLL WWWLLWWWLW WLLLWWWLWW
+   LLLWWWLLWW LLWWWLLWWL WWWWLLWWLL WWWLLWWLLW WWLLLWWLLW WWLLWWWLWW LLLWWWLWWW LLWWWLLWWL LWWWLLWWLL WWWLLWWLLW
+   WWLLWWLLWW WLLLWWLLWW WLLWWWLWWW LLWWWLWWWL LWWWLLWWLL WWWLLWWLLL WWLLWWLLWW WLLWWLLWWW LLLWWLLWWW LLWWWLWWWW`,
+  // Octubre
+  `LWWWLWWWLL WWWLLWWLLL WWLLWWLLLW WLLWWLLWWW LLWWLLWWWW LLWWLLWWWL LWWWLWWWWL WWWLWWWLLL WWLLWWLLLW WLLWWLLLWW
+   LLWWLLWWWW FFFFFFFFFF LWWLLWWWLL WWWLWWWWLL WWLWWWLLLW WLLWWLLLWW LLWWLLLWWW LWWLLWWWWL WWLLWWWWLL WWLLWWWLLL
+   WWLWWWWLLW WLWWWLLLWW LLWWLLLWWW LWWLLLWWWL WWLLWWWWLL WLLWWWWLLW WLLWWWLLLW WLWWWWLLWW LWWWLLLWWW LWWLLLWWWL
+   WWLLLWWWLL`,
+  // Noviembre
+  `FFFFFFFFFF LLWWWWLLWW LLWWWLLLWW LWWWWLLWWW WWWLLLWWWL WWLLLWWWLL WLLLWWWLLW LLWWWWLLWW LWWWWLLWWL YWWWLLLWWL
+   WWWWLLWWWL WWLLLWWWLW WLLLWWWLLW LLLWWWLLWW LWWWWLLWWL WWWWLLWWLL WWWLLYWWLY WWWLLWWWLW WLLLWWWLWW LLLWWWLLWW
+   LLWWWLLWWL WWWWYLWWYL WWWYLWWYLW WWYLLWWLLW WWLLWWWLWW LLLWWWLWWW LLWWWLLWWL LWWWLLWWLL WWWLLWWLLW WWLLWWYLWW`,
+  // Diciembre
+  `WYLLWWLLWW WLLWWWLWWW LLWWWLWWWL LWWWLLWWLL WWWLLWWLLL FFFFFFFFFF WLLWWLLWWW FFFFFFFFFF LLWWWLWWWW LWWWLWWWLL
+   WWWLLWWLLL WWLLWWLLLW WLLWWLLWWW LLWWLLWWWW LYWWLYWWWL LWWWLWWWWL WWWLWWWYLL WWLLWWLLLW WLLWWLLLWW YLWWYLWWWW
+   LWWYLWWWWY LWWLLWWWYL WWWLWWWWLL WWLWWWLLLW FFFFFFFFFF LLWWLLLWWW LWWLLWWWWL WWYLWWWWLL WWLLWWWLLL WWLWWWWLLW
+   WLWWWLLLWW`
+];
 
-¿Necesitas que lo exporte en algún formato concreto (como JSON, CSV o Excel) o que revisemos algún día en particular?
-    function parseDatos2027() {
-      return RAW_2027.map(([iso, semana, arr], index) => {
-        const [y, mStr, dStr] = iso.split("-");
-        const m = parseInt(mStr, 10) - 1;
-        const d = parseInt(dStr, 10);
-        const fecha = new Date(Date.UTC(parseInt(y, 10), m, d));
-        const dow = (fecha.getUTCDay() + 6) % 7;
+const CODIGOS = { W: "T", L: "D", F: "F", Y: "TS" };
 
-        const estados = arr.map(val => {
-          if (val === "F") return "F";
-          if (val === "Y") return "TS";
-          if (val === "L") return "D";
-          return "T";
-        });
+const DATA_2027 = RAW_2027.flatMap((mes, m) =>
+  mes.trim().split(/\s+/).map((bloque, i) => {
+    const d = i + 1;
+    const fecha = new Date(Date.UTC(2027, m, d));
+    const dow = (fecha.getUTCDay() + 6) % 7;
+    // La semana 1 empieza el lunes 4 de enero de 2027
+    const n = Math.floor((fecha - Date.UTC(2027, 0, 4)) / 604800000) + 1;
+    return { m, d, dow, semana: n > 0 ? n : "", estados: Array.from(bloque, c => CODIGOS[c]) };
+  })
+);
 
-        return { index, fecha, iso, m, d, dow, semana, estados };
-      });
-    }
+const $ = id => document.getElementById(id);
+const rotaSelect = $("rotaSelect");
+const monthSelect = $("monthSelect");
+const swapMonthSelect = $("swapMonthSelect");
+const swapDaySelect = $("swapDaySelect");
+let activeTab = "calendario";
 
-    const DATA_2027 = parseDatos2027();
+const formatLabel = code => code === "TS" ? "T*" : code;
+const formatDescription = code => ({ T: "Trabajo", D: "Descanso", F: "Festivo", TS: "Especial" })[code];
 
-    const rotaSelect = document.getElementById("rotaSelect");
-    const monthSelect = document.getElementById("monthSelect");
-    const monthFilterGroup = document.getElementById("monthFilterGroup");
-    const calendarGrid = document.getElementById("calendarGrid");
-    const summaryBar = document.getElementById("summaryBar");
-    const allRotasBody = document.getElementById("allRotasBody");
-    const mainTitle = document.getElementById("mainTitle");
-    const subTitle = document.getElementById("subTitle");
+function contar(dias, r) {
+  const c = { T: 0, D: 0, F: 0, TS: 0 };
+  dias.forEach(day => c[day.estados[r]]++);
+  return c;
+}
 
-    const tabButtons = document.querySelectorAll(".tab-btn");
-    const tabCalendario = document.getElementById("tab-calendario");
-    const tabCambio = document.getElementById("tab-cambio");
+function renderCalendar() {
+  const r = Number(rotaSelect.value);
+  const filtro = monthSelect.value;
+  const dias = filtro === "all" ? DATA_2027 : DATA_2027.filter(d => d.m === Number(filtro));
 
-    const swapMonthSelect = document.getElementById("swapMonthSelect");
-    const swapDaySelect = document.getElementById("swapDaySelect");
-    const myDayStatusBox = document.getElementById("myDayStatusBox");
-    const restingRotasList = document.getElementById("restingRotasList");
-    const allRotasDayStrip = document.getElementById("allRotasDayStrip");
+  $("mainTitle").textContent = `${activeTab === "calendario" ? "Calendario AM 2027" : "Cambios"} — ${ROTAS[r]}`;
+  $("subTitle").textContent = activeTab === "cambio"
+    ? "Consulta qué rotas descansan el día seleccionado"
+    : filtro === "all" ? "Vista anual completa · Enero a Diciembre 2027" : `Vista mensual · ${MESES[filtro]} 2027`;
 
-    let activeTab = "calendario";
+  const c = contar(dias, r);
+  const tarjeta = (cls, code, texto) => `
+    <div class="stat-card ${cls}">
+      <div class="stat-info"><span>${texto}</span><strong>${c[code]}</strong></div>
+      <span class="badge ${code}">${formatLabel(code)}</span>
+    </div>`;
 
-    function formatLabel(code) {
-      return code === "TS" ? "T*" : code;
-    }
+  $("summaryBar").innerHTML =
+    tarjeta("t", "T", "T · Trabajo") +
+    tarjeta("ts", "TS", "T* · Especiales") +
+    tarjeta("d", "D", "D · Descanso") +
+    tarjeta("f", "F", "F · Festivos") +
+    `<div class="stat-card tot">
+       <div class="stat-info"><span>Total Días</span><strong>${dias.length}</strong></div>
+       <span style="font-size:0.8rem;color:#64748b;font-weight:700;">${filtro === "all" ? "AÑO" : "MES"}</span>
+     </div>`;
 
-    function formatDescription(code) {
-      if (code === "T") return "Trabajo (T)";
-      if (code === "D") return "Descanso (D)";
-      if (code === "F") return "Festivo (F)";
-      return "Especial (T*)";
-    }
+  const grid = $("calendarGrid");
+  grid.innerHTML = "";
+  grid.classList.toggle("single-month", filtro !== "all");
 
-    function formatDateFull(item) {
-      return `${DIAS_SEMANA_LARGO[item.dow]} ${item.d} de ${MESES[item.m]} de 2027`;
-    }
+  const meses = filtro === "all" ? MESES.map((_, i) => i) : [Number(filtro)];
 
-    function renderCalendar() {
-      const rotaIdx = parseInt(rotaSelect.value, 10);
-      const monthFilter = monthSelect.value;
-      const rotaNombre = ROTAS[rotaIdx];
+  meses.forEach(m => {
+    const diasMes = DATA_2027.filter(d => d.m === m);
+    const mc = contar(diasMes, r);
+    const celdas = Array(diasMes[0].dow).fill(null).concat(diasMes);
+    let filas = "";
 
-      mainTitle.textContent = activeTab === "calendario"
-        ? `Calendario AM 2027 — ${rotaNombre}`
-        : `Cambios — ${rotaNombre}`;
-
-      subTitle.textContent = activeTab === "calendario"
-        ? (monthFilter === "all"
-          ? "Vista anual completa · Enero a Diciembre 2027 (52 semanas)"
-          : `Vista mensual · ${MESES[parseInt(monthFilter, 10)]} 2027`)
-        : "Consulta qué rotas descansan el día seleccionado";
-
-      const diasVisibles = monthFilter === "all"
-        ? DATA_2027
-        : DATA_2027.filter(d => d.m === parseInt(monthFilter, 10));
-
-      const counts = { T: 0, D: 0, F: 0, TS: 0 };
-      diasVisibles.forEach(day => {
-        counts[day.estados[rotaIdx]]++;
-      });
-
-      summaryBar.innerHTML = `
-        <div class="stat-card t">
-          <div class="stat-info"><span>T · Trabajo</span><strong>${counts.T}</strong></div>
-          <span class="badge T">T</span>
-        </div>
-        <div class="stat-card ts">
-          <div class="stat-info"><span>T* · Especiales</span><strong>${counts.TS}</strong></div>
-          <span class="badge TS">T*</span>
-        </div>
-        <div class="stat-card d">
-          <div class="stat-info"><span>D · Descanso</span><strong>${counts.D}</strong></div>
-          <span class="badge D">D</span>
-        </div>
-        <div class="stat-card f">
-          <div class="stat-info"><span>F · Festivos</span><strong>${counts.F}</strong></div>
-          <span class="badge F">F</span>
-        </div>
-        <div class="stat-card tot">
-          <div class="stat-info"><span>Total Días</span><strong>${diasVisibles.length}</strong></div>
-          <span style="font-size:0.8rem;color:#64748b;font-weight:700;">${monthFilter === "all" ? "AÑO" : "MES"}</span>
-        </div>
-      `;
-
-      calendarGrid.innerHTML = "";
-      calendarGrid.classList.toggle("single-month", monthFilter !== "all");
-
-      const mesesARenderizar = monthFilter === "all"
-        ? [0,1,2,3,4,5,6,7,8,9,10,11]
-        : [parseInt(monthFilter, 10)];
-
-      mesesARenderizar.forEach(mIdx => {
-        const diasMes = DATA_2027.filter(d => d.m === mIdx);
-        const mCounts = { T: 0, D: 0, F: 0, TS: 0 };
-        diasMes.forEach(d => mCounts[d.estados[rotaIdx]]++);
-
-        const card = document.createElement("div");
-        card.className = "month-card";
-
-        let html = `
-          <div class="month-header">
-            <h2>${MESES[mIdx]} 2027</h2>
-            <span class="month-mini-stats">T:${mCounts.T} · T*:${mCounts.TS} · D:${mCounts.D} · F:${mCounts.F}</span>
-          </div>
-          <table class="month-table">
-            <thead>
-              <tr>
-                <th class="sem-col">Sem</th>
-                <th>L</th><th>M</th><th>X</th><th>J</th><th>V</th><th>S</th><th>D</th>
-              </tr>
-            </thead>
-            <tbody>
-        `;
-
-        let cursor = 0;
-        const primerDow = diasMes[0].dow;
-
-        while (cursor < diasMes.length) {
-          let rowCells = "";
-          let semLabel = "";
-
-          for (let col = 0; col < 7; col++) {
-            if ((cursor === 0 && col < primerDow) || cursor >= diasMes.length) {
-              rowCells += `<td><div class="day-box empty"></div></td>`;
-            } else {
-              const item = diasMes[cursor];
-              if (col === 0 && item.semana !== "") {
-                semLabel = item.semana;
-              } else if (semLabel === "" && item.semana !== "" && col === primerDow) {
-                semLabel = item.semana;
-              }
-              const code = item.estados[rotaIdx];
-              const label = formatLabel(code);
-              rowCells += `
-                <td>
-                  <div class="day-box ${code}" title="${item.d} ${MESES[mIdx]} 2027 - ${label}">
-                    <span class="day-num">${item.d}</span>
-                    <span class="day-code">${label}</span>
-                  </div>
-                </td>
-              `;
-              cursor++;
-            }
-          }
-
-          html += `<tr><td class="sem-num">${semLabel || "-"}</td>${rowCells}</tr>`;
+    for (let i = 0; i < celdas.length; i += 7) {
+      const semana = celdas.slice(i, i + 7);
+      const primero = semana.find(Boolean);
+      let fila = "";
+      for (let col = 0; col < 7; col++) {
+        const item = semana[col];
+        if (!item) {
+          fila += `<td><div class="day-box empty"></div></td>`;
+          continue;
         }
-
-        html += `</tbody></table>`;
-        card.innerHTML = html;
-        calendarGrid.appendChild(card);
-      });
-
-      allRotasBody.innerHTML = "";
-      for (let r = 0; r < 10; r++) {
-        const c = { T: 0, D: 0, F: 0, TS: 0 };
-        DATA_2027.forEach(d => c[d.estados[r]]++);
-        const tr = document.createElement("tr");
-        if (r === rotaIdx) tr.className = "active-row";
-        tr.innerHTML = `
-          <td>${ROTAS[r]}</td>
-          <td>${c.T}</td>
-          <td>${c.TS}</td>
-          <td><strong>${c.T + c.TS}</strong></td>
-          <td>${c.D}</td>
-          <td>${c.F}</td>
-          <td>365</td>
-        `;
-        allRotasBody.appendChild(tr);
+        const code = item.estados[r];
+        fila += `<td><div class="day-box ${code}" title="${item.d} ${MESES[m]} 2027 - ${formatLabel(code)}">
+          <span class="day-num">${item.d}</span><span class="day-code">${formatLabel(code)}</span></div></td>`;
       }
+      filas += `<tr><td class="sem-num">${primero.semana || "-"}</td>${fila}</tr>`;
     }
 
-    function initSwapControls() {
-      swapMonthSelect.innerHTML = MESES.map((nombre, idx) =>
-        `<option value="${idx}">${nombre} 2027</option>`
-      ).join("");
-      populateDaysForMonth(0);
-    }
+    const card = document.createElement("div");
+    card.className = "month-card";
+    card.innerHTML = `
+      <div class="month-header">
+        <h2>${MESES[m]} 2027</h2>
+        <span class="month-mini-stats">T:${mc.T} · T*:${mc.TS} · D:${mc.D} · F:${mc.F}</span>
+      </div>
+      <table class="month-table">
+        <thead><tr><th class="sem-col">Sem</th><th>L</th><th>M</th><th>X</th><th>J</th><th>V</th><th>S</th><th>D</th></tr></thead>
+        <tbody>${filas}</tbody>
+      </table>`;
+    grid.appendChild(card);
+  });
 
-    function populateDaysForMonth(mIdx) {
-      const prevDay = parseInt(swapDaySelect.value || "1", 10);
-      const diasMes = DATA_2027.filter(d => d.m === mIdx);
-      swapDaySelect.innerHTML = diasMes.map(d =>
-        `<option value="${d.d}">${d.d} (${DIAS_SEMANA_LARGO[d.dow].slice(0, 3)})</option>`
-      ).join("");
-      swapDaySelect.value = String(Math.min(prevDay, diasMes.length));
-    }
+  $("allRotasBody").innerHTML = ROTAS.map((nombre, i) => {
+    const t = contar(DATA_2027, i);
+    return `<tr class="${i === r ? "active-row" : ""}"><td>${nombre}</td><td>${t.T}</td><td>${t.TS}</td>
+      <td><strong>${t.T + t.TS}</strong></td><td>${t.D}</td><td>${t.F}</td><td>${DATA_2027.length}</td></tr>`;
+  }).join("");
+}
 
-    function renderSwapTab() {
-      const myRotaIdx = parseInt(rotaSelect.value, 10);
-      const mIdx = parseInt(swapMonthSelect.value || "0", 10);
-      const dNum = parseInt(swapDaySelect.value || "1", 10);
+function populateDays() {
+  const m = Number(swapMonthSelect.value);
+  const previo = Number(swapDaySelect.value) || 1;
+  const diasMes = DATA_2027.filter(d => d.m === m);
+  swapDaySelect.innerHTML = diasMes.map(d =>
+    `<option value="${d.d}">${d.d} (${DIAS_SEMANA_LARGO[d.dow].slice(0, 3)})</option>`).join("");
+  swapDaySelect.value = String(Math.min(previo, diasMes.length));
+}
 
-      const dayItem = DATA_2027.find(item => item.m === mIdx && item.d === dNum) || DATA_2027[0];
-      const myCode = dayItem.estados[myRotaIdx];
-      const myLabel = formatLabel(myCode);
+function renderSwapTab() {
+  const r = Number(rotaSelect.value);
+  const m = Number(swapMonthSelect.value);
+  const n = Number(swapDaySelect.value) || 1;
+  const dia = DATA_2027.find(x => x.m === m && x.d === n);
+  const mio = dia.estados[r];
 
-      myDayStatusBox.innerHTML = `
-        <div>
-          <strong style="font-size:0.95rem;">${formatDateFull(dayItem)}</strong>
-          <div style="font-size:0.8rem; color:var(--muted);">Tu turno en ${ROTAS[myRotaIdx]}</div>
-        </div>
-        <span class="badge ${myCode}">${myLabel} · ${formatDescription(myCode)}</span>
-      `;
+  $("myDayStatusBox").innerHTML = `
+    <div>
+      <strong style="font-size:0.95rem;">${DIAS_SEMANA_LARGO[dia.dow]} ${dia.d} de ${MESES[dia.m]} de 2027</strong>
+      <div style="font-size:0.8rem;color:var(--muted);">Tu turno en ${ROTAS[r]}</div>
+    </div>
+    <span class="badge ${mio}">${formatLabel(mio)} · ${formatDescription(mio)}</span>`;
 
-      const restingRotas = [];
-      for (let r = 0; r < 10; r++) {
-        if (r !== myRotaIdx && dayItem.estados[r] === "D") {
-          restingRotas.push(r);
-        }
-      }
+  const libres = ROTAS.filter((_, i) => i !== r && dia.estados[i] === "D");
+  $("restingRotasList").innerHTML = libres.length
+    ? libres.map(nombre => `<div class="candidate-card"><strong>${nombre}</strong><small>Descansa (D)</small></div>`).join("")
+    : `<p style="font-size:0.85rem;color:var(--muted);">Ninguna otra rota descansa (D) este día.</p>`;
 
-      if (restingRotas.length === 0) {
-        restingRotasList.innerHTML = `
-          <p style="font-size:0.85rem; color:var(--muted); padding:8px 0;">
-            Ninguna otra rota descansa (D) este día.
-          </p>
-        `;
-      } else {
-        restingRotasList.innerHTML = restingRotas.map(r => `
-          <div class="candidate-card">
-            <strong>${ROTAS[r]}</strong>
-            <small>Descansa (D)</small>
-          </div>
-        `).join("");
-      }
+  $("allRotasDayStrip").innerHTML = ROTAS.map((nombre, i) => `
+    <div class="mini-rota-chip ${dia.estados[i]}">
+      <div>${nombre}${i === r ? " (Tú)" : ""}</div>
+      <div>${formatLabel(dia.estados[i])}</div>
+    </div>`).join("");
+}
 
-      allRotasDayStrip.innerHTML = Array.from({ length: 10 }, (_, r) => {
-        const st = dayItem.estados[r];
-        const marker = r === myRotaIdx ? " (Tú)" : "";
-        return `
-          <div class="mini-rota-chip ${st}">
-            <div>${ROTAS[r]}${marker}</div>
-            <div>${formatLabel(st)}</div>
-          </div>
-        `;
-      }).join("");
-    }
+rotaSelect.innerHTML = ROTAS.map((nombre, i) => `<option value="${i}">${nombre}</option>`).join("");
+monthSelect.innerHTML = `<option value="all">Año Completo (Enero - Diciembre)</option>` +
+  MESES.map((nombre, i) => `<option value="${i}">${nombre} 2027</option>`).join("");
+swapMonthSelect.innerHTML = MESES.map((nombre, i) => `<option value="${i}">${nombre} 2027</option>`).join("");
+rotaSelect.value = "0";
+monthSelect.value = "all";
+swapMonthSelect.value = "0";
 
-    tabButtons.forEach(btn => {
-      btn.addEventListener("click", () => {
-        activeTab = btn.dataset.tab;
-        tabButtons.forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
-        tabCalendario.classList.toggle("active", activeTab === "calendario");
-        tabCambio.classList.toggle("active", activeTab === "cambio");
-        monthFilterGroup.style.display = activeTab === "calendario" ? "flex" : "none";
-        renderCalendar();
-        if (activeTab === "cambio") {
-          renderSwapTab();
-        }
-      });
-    });
-
-    rotaSelect.addEventListener("change", () => {
-      renderCalendar();
-      if (activeTab === "cambio") {
-        renderSwapTab();
-      }
-    });
-
-    monthSelect.addEventListener("change", renderCalendar);
-
-    swapMonthSelect.addEventListener("change", () => {
-      populateDaysForMonth(parseInt(swapMonthSelect.value, 10));
-      renderSwapTab();
-    });
-
-    swapDaySelect.addEventListener("change", renderSwapTab);
-
-    initSwapControls();
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeTab = btn.dataset.tab;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+    $("tab-calendario").classList.toggle("active", activeTab === "calendario");
+    $("tab-cambio").classList.toggle("active", activeTab === "cambio");
+    $("monthFilterGroup").style.display = activeTab === "calendario" ? "flex" : "none";
     renderCalendar();
-  </script>
+    if (activeTab === "cambio") renderSwapTab();
+  });
+});
+
+rotaSelect.addEventListener("change", () => {
+  renderCalendar();
+  if (activeTab === "cambio") renderSwapTab();
+});
+monthSelect.addEventListener("change", renderCalendar);
+swapMonthSelect.addEventListener("change", () => { populateDays(); renderSwapTab(); });
+swapDaySelect.addEventListener("change", renderSwapTab);
+
+populateDays();
+renderCalendar();
+</script>
 </body>
 </html>
